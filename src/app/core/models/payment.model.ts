@@ -11,10 +11,12 @@ export interface SubscriptionPlanDto {
 }
 
 export interface PaymentConfigResponse {
-  recipientBank: string;
-  recipientPhone: string;
-  recipientIdDocument: string;
-  recipientAccountHolder: string;
+  bcvRate?: number;
+  bcvLastUpdated?: string;
+  bankName: string;
+  phoneNumber: string;
+  idNumber: string;
+  accountHolder: string;
   plans: SubscriptionPlanDto[];
   binancePayId?: string;
   binanceWalletAddress?: string;

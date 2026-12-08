@@ -318,8 +318,8 @@ export class CheckoutPageComponent implements OnInit {
     });
   }
 
-  copyToClipboard(text: string, label: string): void {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
+  copyToClipboard(text: string | null | undefined, label: string): void {
+    if (!text || typeof navigator === 'undefined' || !navigator.clipboard) return;
     navigator.clipboard.writeText(text).then(() => {
       this.copyFeedback.set(`${label} copiado`);
       setTimeout(() => this.copyFeedback.set(null), 2500);

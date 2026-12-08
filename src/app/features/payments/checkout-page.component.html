@@ -367,30 +367,30 @@
                   <div class="detail-row">
                     <div class="detail-label-val">
                       <span class="lbl">Banco Destino:</span>
-                      <strong class="val">{{ cfg.recipientBank }}</strong>
+                      <strong class="val">{{ cfg.bankName }}</strong>
                     </div>
-                    <button (click)="copyToClipboard(cfg.recipientBank, 'Banco')" class="btn-copy" type="button">Copiar</button>
+                    <button (click)="copyToClipboard(cfg.bankName, 'Banco')" class="btn-copy" type="button">Copiar</button>
                   </div>
                   <div class="detail-row">
                     <div class="detail-label-val">
                       <span class="lbl">Teléfono Destino:</span>
-                      <strong class="val">{{ cfg.recipientPhone }}</strong>
+                      <strong class="val">{{ cfg.phoneNumber }}</strong>
                     </div>
-                    <button (click)="copyToClipboard(cfg.recipientPhone, 'Teléfono')" class="btn-copy" type="button">Copiar</button>
+                    <button (click)="copyToClipboard(cfg.phoneNumber, 'Teléfono')" class="btn-copy" type="button">Copiar</button>
                   </div>
                   <div class="detail-row">
                     <div class="detail-label-val">
                       <span class="lbl">C.I. / RIF:</span>
-                      <strong class="val">{{ cfg.recipientIdDocument }}</strong>
+                      <strong class="val">{{ cfg.idNumber }}</strong>
                     </div>
-                    <button (click)="copyToClipboard(cfg.recipientIdDocument, 'Documento')" class="btn-copy" type="button">Copiar</button>
+                    <button (click)="copyToClipboard(cfg.idNumber, 'Documento')" class="btn-copy" type="button">Copiar</button>
                   </div>
                   <div class="detail-row">
                     <div class="detail-label-val">
                       <span class="lbl">Titular:</span>
-                      <strong class="val">{{ cfg.recipientAccountHolder }}</strong>
+                      <strong class="val">{{ cfg.accountHolder }}</strong>
                     </div>
-                    <button (click)="copyToClipboard(cfg.recipientAccountHolder, 'Titular')" class="btn-copy" type="button">Copiar</button>
+                    <button (click)="copyToClipboard(cfg.accountHolder, 'Titular')" class="btn-copy" type="button">Copiar</button>
                   </div>
                   <div class="detail-row highlight-amount-row">
                     <div class="detail-label-val">
