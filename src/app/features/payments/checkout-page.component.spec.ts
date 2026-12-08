@@ -52,10 +52,10 @@ describe('CheckoutPageComponent (TS-83)', () => {
   };
 
   const mockConfig: PaymentConfigResponse = {
-    recipientBank: 'Banco de Venezuela',
-    recipientPhone: '04141234567',
-    recipientIdDocument: 'V-20123456',
-    recipientAccountHolder: 'Talentus Scout C.A.',
+    bankName: 'Banco de Venezuela',
+    phoneNumber: '04141234567',
+    idNumber: 'V-20123456',
+    accountHolder: 'Talentus Scout C.A.',
     binancePayId: '283918273',
     binanceWalletAddress: 'TLsV5289FjK93kdJ8193jd93kd9',
     binanceNetwork: 'USDT (TRC-20 / BEP-20)',
@@ -162,6 +162,21 @@ describe('CheckoutPageComponent (TS-83)', () => {
     expect(component.selectedAthlete()?.id).toBe('ath-inactive-2');
     expect(component.selectedPlan()?.id).toBe('PRO_MONTHLY');
     expect(component.calculatedAmountVes).toBe(227.50);
+  });
+
+  it('debe renderizar los datos de Pago Móvil devueltos por /api/v1/payments/config (bankName, phoneNumber, idNumber, accountHolder)', async () => {
+    await setupTestBed('ath-inactive-2');
+    fixture = TestBed.createComponent(CheckoutPageComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const bankDetails = compiled.querySelector('.bank-details-box')?.textContent || '';
+
+    expect(bankDetails).toContain('Banco de Venezuela');
+    expect(bankDetails).toContain('04141234567');
+    expect(bankDetails).toContain('V-20123456');
+    expect(bankDetails).toContain('Talentus Scout C.A.');
   });
 
   it('debe seleccionar automáticamente el primer atleta inactivo cuando no hay parámetro en la ruta', async () => {
