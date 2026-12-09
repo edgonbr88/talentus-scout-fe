@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, PLATFORM_ID, SimpleChanges, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   AvailableDiscountCodeDto,
@@ -14,8 +14,10 @@ import {
   templateUrl: './payment-invitation-modal.component.html',
   styleUrls: ['./payment-invitation-modal.component.css']
 })
-export class PaymentInvitationModalComponent implements OnChanges {
+export class PaymentInvitationModalComponent implements OnChanges, OnDestroy {
   private invitationService = inject(PaymentInvitationService);
+  private platformId = inject(PLATFORM_ID);
+  private previousBodyOverflow: string | null = null;
 
   @Input() open = false;
   @Input() athleteId: string | null = null;
@@ -39,12 +41,46 @@ export class PaymentInvitationModalComponent implements OnChanges {
   latestSentCode = signal<string | null>(null);
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['open'] && this.open && this.athleteId) {
-      this.resetState();
-      this.latestSentAt.set(this.lastSentAt);
-      this.latestSentCode.set(this.lastSentCode);
-      this.loadAvailableCodes();
-      this.loadLatestInvitation(this.athleteId);
+    if (changes['open']) {
+      if (this.open) {
+        this.lockBodyScroll();
+        if (this.athleteId) {
+          this.resetState();
+          this.latestSentAt.set(this.lastSentAt);
+          this.latestSentCode.set(this.lastSentCode);
+          this.loadAvailableCodes();
+          this.loadLatestInvitation(this.athleteId);
+        }
+      } else {
+        this.unlockBodyScroll();
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unlockBodyScroll();
+  }
+
+  @HostListener('window:keydown.escape')
+  onEscapeKey(): void {
+    if (this.open) {
+      this.close();
+    }
+  }
+
+  private lockBodyScroll(): void {
+    if (!isPlatformBrowser(this.platformId) || typeof document === 'undefined') return;
+    if (this.previousBodyOverflow === null) {
+      this.previousBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  private unlockBodyScroll(): void {
+    if (!isPlatformBrowser(this.platformId) || typeof document === 'undefined') return;
+    if (this.previousBodyOverflow !== null) {
+      document.body.style.overflow = this.previousBodyOverflow;
+      this.previousBodyOverflow = null;
     }
   }
 
