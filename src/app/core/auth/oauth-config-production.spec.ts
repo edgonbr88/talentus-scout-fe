@@ -43,19 +43,19 @@ describe('TS-77: OAuth2 Hardening y Configuración en Producción', () => {
     expect(service.getMicrosoftClientId()).toBe('ms-guid-456');
   });
 
-  it('LoginComponent debe ocultar el botón de configuración técnica cuando isProduction es true', () => {
+  it('LoginComponent no debe renderizar el botón de configuración técnica e ignorar openConfigModal en producción', () => {
     const configReq = httpMock.expectOne(`${environment.apiBaseUrl}/auth/oauth-config`);
     configReq.flush({ googleClientId: '', microsoftClientId: '', mockEnabled: false });
 
     const fixture = TestBed.createComponent(LoginComponent);
     const component = fixture.componentInstance;
 
-    // En desarrollo (!isProduction) el botón sí aparece
+    // El botón no debe aparecer en desarrollo ni en producción
     (component as unknown as { isProduction: boolean }).isProduction = false;
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.btn-config-oauth')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.btn-config-oauth')).toBeNull();
 
-    // En producción (isProduction = true) el botón desaparece y openConfigModal se ignora
+    // En producción (isProduction = true) openConfigModal se ignora
     (component as unknown as { isProduction: boolean }).isProduction = true;
     component.openConfigModal('all');
     fixture.detectChanges();
