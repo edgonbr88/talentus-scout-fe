@@ -27,6 +27,13 @@ export interface ScoutDirectoryAthleteItem {
   medicalCertifiedMetrics?: boolean;
   residenceCountry?: string;
   updatedAt: string;
+  // Metadatos exclusivos para ADMIN (TS-90)
+  hasActiveSubscription?: boolean;
+  legalVerificationStatus?: string;
+  isPublic?: boolean;
+  recipientEmail?: string;
+  lastPaymentInvitationSentAt?: string;
+  lastPaymentInvitationCode?: string;
 }
 
 export interface ScoutDirectoryFilters {
@@ -44,6 +51,7 @@ export interface ScoutDirectoryFilters {
   maxHeightCm?: number | null;
   minWeightKg?: number | null;
   maxWeightKg?: number | null;
+  hasActiveSubscription?: boolean | null;
   page: number;
   size: number;
 }

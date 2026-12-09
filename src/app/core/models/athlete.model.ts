@@ -125,6 +125,8 @@ export interface PublicAthleteResponse {
   badges: PublicBadgeDto[];
   videos: PublicVideoDto[];
   socialLinks?: PublicSocialLinks | null;
+  hasActiveSubscription?: boolean;
+  recipientEmail?: string;
 }
 
 export interface CreateAthleteRequest {

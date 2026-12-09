@@ -105,6 +105,10 @@ export class CheckoutPageComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    const couponParam = this.route.snapshot?.queryParamMap?.get('coupon');
+    if (couponParam && couponParam.trim()) {
+      this.couponInput = couponParam.trim().toUpperCase();
+    }
     this.loadCheckoutData();
   }
 

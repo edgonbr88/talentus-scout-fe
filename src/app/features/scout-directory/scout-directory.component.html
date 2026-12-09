@@ -107,6 +107,18 @@
           </select>
         </div>
 
+        @if (isAdmin()) {
+        <div class="filter-group">
+          <label for="paymentStatusFilter" class="filter-label">Estado de pago (Admin)</label>
+          <select id="paymentStatusFilter" class="filter-select" [ngModel]="selectedPaymentStatus()"
+            (ngModelChange)="selectedPaymentStatus.set($event); onFilterChange()">
+            <option value="ALL">Todos</option>
+            <option value="PAID">Con plan activo</option>
+            <option value="UNPAID">Sin pagar</option>
+          </select>
+        </div>
+        }
+
         <div class="filter-group">
           <label for="yearFromFilter" class="filter-label">Año Desde</label>
           <input
@@ -338,6 +350,25 @@
 
         <!-- Botones de Acción -->
         <div class="card-actions">
+          @if (isAdmin()) {
+          <div class="admin-status-row">
+            <span class="admin-pill" [class.pill-paid]="athlete.hasActiveSubscription" [class.pill-unpaid]="!athlete.hasActiveSubscription">
+              {{ athlete.hasActiveSubscription ? 'Plan Activo' : 'Sin Pago' }}
+            </span>
+            @if (athlete.legalVerificationStatus && athlete.legalVerificationStatus !== 'APPROVED') {
+              <span class="admin-pill pill-warn">Legal: {{ athlete.legalVerificationStatus }}</span>
+            }
+            @if (athlete.isPublic === false) {
+              <span class="admin-pill pill-muted">Privado</span>
+            }
+          </div>
+          @if (!athlete.hasActiveSubscription) {
+          <button type="button" class="btn-invite-plan" (click)="openPaymentInviteModal(athlete, $event)">
+            ✉ Invitar a activar plan
+          </button>
+          }
+          }
+
           @if (athlete.hasVideo && athlete.featuredVideoPlaybackUrl) {
           <button type="button" class="btn-quick-play" (click)="openVideoModal(athlete)"
             title="Reproducir video destacado sin salir del directorio">
@@ -462,4 +493,15 @@
     </div>
   </div>
   }
+
+  <app-payment-invitation-modal
+    [open]="!!inviteModalAthlete()"
+    [athleteId]="inviteModalAthlete()?.id || null"
+    [athleteName]="inviteModalAthlete() ? (inviteModalAthlete()!.firstName + ' ' + inviteModalAthlete()!.lastName) : ''"
+    [recipientEmail]="inviteModalAthlete()?.recipientEmail || null"
+    [lastSentAt]="inviteModalAthlete()?.lastPaymentInvitationSentAt || null"
+    [lastSentCode]="inviteModalAthlete()?.lastPaymentInvitationCode || null"
+    (closed)="closePaymentInviteModal()"
+    (invitationSent)="onPaymentInvitationSent($event)"
+  ></app-payment-invitation-modal>
 </div>

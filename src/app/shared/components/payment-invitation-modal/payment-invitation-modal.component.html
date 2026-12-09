@@ -1,0 +1,102 @@
+@if (open) {
+  <div class="invite-modal-backdrop" (click)="close()">
+    <div class="invite-modal-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+      aria-labelledby="invite-modal-title">
+      <header class="invite-modal-header">
+        <div>
+          <span class="invite-badge">Acción Administrativa</span>
+          <h3 id="invite-modal-title">Invitar a activar plan</h3>
+        </div>
+        <button type="button" class="invite-close-btn" (click)="close()" aria-label="Cerrar modal">✕</button>
+      </header>
+
+      <div class="invite-modal-body">
+        <div class="invite-target-box">
+          <div class="target-row">
+            <span class="target-label">Atleta:</span>
+            <strong>{{ athleteName }}</strong>
+          </div>
+          @if (recipientEmail) {
+            <div class="target-row">
+              <span class="target-label">Titular destinatario:</span>
+              <span>{{ recipientEmail }}</span>
+            </div>
+          }
+        </div>
+
+        @if (latestSentAt()) {
+          <div class="invite-history-banner">
+            <span>
+              Última invitación enviada el <strong>{{ latestSentAt() | date:'dd/MM/yyyy HH:mm' }}</strong>
+              @if (latestSentCode()) {
+                con el cupón <strong>{{ latestSentCode() }}</strong>
+              }
+            </span>
+          </div>
+        }
+
+        <div class="invite-options">
+          <label class="invite-radio-option" [class.selected]="!includeCoupon()">
+            <input type="radio" name="couponMode" [checked]="!includeCoupon()" (change)="includeCoupon.set(false)" />
+            <div>
+              <strong>Enviar sin código de descuento</strong>
+              <span>Invitación institucional estándar con enlace directo al checkout.</span>
+            </div>
+          </label>
+
+          <label class="invite-radio-option" [class.selected]="includeCoupon()">
+            <input type="radio" name="couponMode" [checked]="includeCoupon()" (change)="includeCoupon.set(true)" />
+            <div>
+              <strong>Incluir código de descuento activo</strong>
+              <span>Adjunta un cupón vigente con pre-carga automática en el checkout.</span>
+            </div>
+          </label>
+        </div>
+
+        @if (includeCoupon()) {
+          <div class="coupon-selector-box">
+            <label for="discountCodeSelect">Selecciona un cupón vigente:</label>
+            @if (loadingCodes()) {
+              <p class="coupon-helper">Cargando cupones disponibles...</p>
+            } @else if (availableCodes().length === 0) {
+              <p class="coupon-helper warning">No hay códigos de descuento activos con cupos disponibles.</p>
+            } @else {
+              <select id="discountCodeSelect" class="coupon-select"
+                [ngModel]="selectedDiscountCodeId()"
+                (ngModelChange)="selectedDiscountCodeId.set($event)">
+                <option value="">-- Seleccionar cupón --</option>
+                @for (code of availableCodes(); track code.id) {
+                  <option [value]="code.id">{{ formatCodeOption(code) }}</option>
+                }
+              </select>
+            }
+          </div>
+        }
+
+        <div class="invite-preview-box">
+          <span class="preview-title">Resumen del correo institucional:</span>
+          <p>
+            Se enviará una invitación amable al titular responsable para activar el plan de
+            <strong>{{ athleteName }}</strong> y habilitar su visibilidad ante scouts acreditados, con botón directo a
+            <code>/pagos/{{ athleteId }}@if (includeCoupon() && selectedCodeObject()) {?coupon={{ selectedCodeObject()?.code }}}</code>.
+          </p>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="invite-feedback error" role="alert">{{ errorMessage() }}</div>
+        }
+        @if (successMessage()) {
+          <div class="invite-feedback success" role="status">{{ successMessage() }}</div>
+        }
+      </div>
+
+      <footer class="invite-modal-footer">
+        <button type="button" class="btn-cancel" (click)="close()">Cerrar</button>
+        <button type="button" class="btn-send-invite" (click)="submit()"
+          [disabled]="isSending() || (includeCoupon() && !selectedDiscountCodeId())">
+          {{ isSending() ? 'Enviando correo...' : 'Enviar invitación por correo' }}
+        </button>
+      </footer>
+    </div>
+  </div>
+}

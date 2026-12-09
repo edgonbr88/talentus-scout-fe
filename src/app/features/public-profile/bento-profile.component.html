@@ -63,6 +63,23 @@
         </div>
       </header>
 
+      @if (isAdmin() && a.hasActiveSubscription === false) {
+        <div class="admin-unpaid-banner">
+          <span><strong>Plan inactivo (Vista Admin):</strong> Este atleta aún no cuenta con suscripción activa.</span>
+          <button type="button" class="btn-download-mp4" (click)="showPaymentInviteModal.set(true)">
+            ✉ Invitar a activar plan
+          </button>
+        </div>
+      }
+
+      <app-payment-invitation-modal
+        [open]="showPaymentInviteModal()"
+        [athleteId]="a.id"
+        [athleteName]="a.fullName"
+        [recipientEmail]="a.recipientEmail || null"
+        (closed)="showPaymentInviteModal.set(false)"
+      ></app-payment-invitation-modal>
+
       <!-- Grilla Bento Grid Deportiva -->
       <div class="bento-grid">
         <!-- TARJETA 1: HERO & IDENTIDAD DEPORTIVA -->

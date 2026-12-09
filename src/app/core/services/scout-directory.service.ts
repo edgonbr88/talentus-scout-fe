@@ -48,6 +48,9 @@ export class ScoutDirectoryService {
     if (filters.hasVideo !== undefined && filters.hasVideo !== null) {
       params = params.set('hasVideo', filters.hasVideo.toString());
     }
+    if (filters.hasActiveSubscription !== undefined && filters.hasActiveSubscription !== null) {
+      params = params.set('hasActiveSubscription', filters.hasActiveSubscription.toString());
+    }
     if (filters.residenceCountry) {
       params = params.set('residenceCountry', filters.residenceCountry);
     }
