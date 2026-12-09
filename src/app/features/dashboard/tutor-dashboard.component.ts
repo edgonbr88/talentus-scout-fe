@@ -1758,7 +1758,9 @@ export class TutorDashboardComponent implements OnInit, OnDestroy {
   }
 
   isAthleteVisible(athlete: AthleteSummary): boolean {
-    return athlete.subscriptionStatus === 'ACTIVE' && !!athlete.hasIdentityDocument;
+    const isLegallyCleared = athlete.legalVerificationStatus === 'APPROVED'
+      || (athlete.legalVerificationStatus == null && !!athlete.hasIdentityDocument);
+    return athlete.subscriptionStatus === 'ACTIVE' && isLegallyCleared;
   }
 
   hasNonVisibleAthletes(): boolean {

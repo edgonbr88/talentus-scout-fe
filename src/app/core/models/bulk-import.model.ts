@@ -32,6 +32,7 @@ export interface GoogleSheetImportRequest {
 export interface TutorActivationRequest {
   token: string;
   password: string;
+  acceptLopnnaTerms: boolean;
 }
 
 export interface TutorRejectionRequest {
