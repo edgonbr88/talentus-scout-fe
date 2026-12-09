@@ -9,12 +9,14 @@ import { VideoUploadService } from '../../core/services/video-upload.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageResponse, ScoutDirectoryAthleteItem, ScoutDirectoryFilters } from '../../core/models/scout-directory.model';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
+import { PaymentInvitationModalComponent } from '../../shared/components/payment-invitation-modal/payment-invitation-modal.component';
+import { PaymentInvitationResponse } from '../../core/services/payment-invitation.service';
 import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 
 @Component({
   selector: 'app-scout-directory',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, VideoPlayerComponent, MediaUrlPipe],
+  imports: [CommonModule, RouterLink, FormsModule, VideoPlayerComponent, PaymentInvitationModalComponent, MediaUrlPipe],
   templateUrl: './scout-directory.component.html',
   styleUrls: ['./scout-directory.component.css']
 })
@@ -68,6 +70,8 @@ export class ScoutDirectoryComponent implements OnInit {
   maxWeightKg = signal<number | null>(null);
   filterOnlyWithVideo = signal<boolean>(false);
   filterOnlyEuropeanPassport = signal<boolean>(false);
+  selectedPaymentStatus = signal<'ALL' | 'PAID' | 'UNPAID'>('ALL');
+  inviteModalAthlete = signal<ScoutDirectoryAthleteItem | null>(null);
 
   // Opciones de Posiciones
   readonly positionOptions = [
@@ -149,7 +153,10 @@ export class ScoutDirectoryComponent implements OnInit {
       minWeightKg: this.minWeightKg(),
       maxWeightKg: this.maxWeightKg(),
       hasVideo: this.filterOnlyWithVideo() ? true : null,
-      hasEuropeanPassport: this.filterOnlyEuropeanPassport() ? true : null
+      hasEuropeanPassport: this.filterOnlyEuropeanPassport() ? true : null,
+      hasActiveSubscription: this.isAdmin()
+        ? (this.selectedPaymentStatus() === 'PAID' ? true : (this.selectedPaymentStatus() === 'UNPAID' ? false : null))
+        : null
     };
 
     this.directoryService.getDirectory(filters).subscribe({
@@ -346,6 +353,33 @@ export class ScoutDirectoryComponent implements OnInit {
     this.activeVideoModal.set(null);
     this.modalClubLogoFailed.set(false);
     this.modalDownloadFeedback.set(null);
+  }
+
+  isAdmin(): boolean {
+    return this.authService.currentUser()?.role === 'ADMIN';
+  }
+
+  openPaymentInviteModal(athlete: ScoutDirectoryAthleteItem, event?: Event): void {
+    event?.stopPropagation();
+    this.inviteModalAthlete.set(athlete);
+  }
+
+  closePaymentInviteModal(): void {
+    this.inviteModalAthlete.set(null);
+  }
+
+  onPaymentInvitationSent(resp: PaymentInvitationResponse): void {
+    this.athletes.update((list) =>
+      list.map((item) =>
+        item.id === resp.athleteId
+          ? {
+              ...item,
+              lastPaymentInvitationSentAt: resp.sentAt,
+              lastPaymentInvitationCode: resp.discountCode || undefined
+            }
+          : item
+      )
+    );
   }
 
   canDownloadVideo(): boolean {

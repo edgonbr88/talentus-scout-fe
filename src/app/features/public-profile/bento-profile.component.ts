@@ -12,6 +12,7 @@ import { VideoPlayerComponent } from '../../shared/components/video-player/video
 import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-logo.component';
 import { ScoutTechnicalAnalysesComponent } from './components/scout-technical-analyses/scout-technical-analyses.component';
+import { PaymentInvitationModalComponent } from '../../shared/components/payment-invitation-modal/payment-invitation-modal.component';
 
 @Component({
   selector: 'app-bento-profile',
@@ -23,7 +24,8 @@ import { ScoutTechnicalAnalysesComponent } from './components/scout-technical-an
     VideoPlayerComponent,
     MediaUrlPipe,
     BrandLogoComponent,
-    ScoutTechnicalAnalysesComponent
+    ScoutTechnicalAnalysesComponent,
+    PaymentInvitationModalComponent
   ],
   templateUrl: './bento-profile.component.html',
   styleUrls: ['./bento-profile.component.css']
@@ -53,6 +55,7 @@ export class BentoProfileComponent implements OnInit {
   public isContacting = signal<boolean>(false);
   public showAuthPrompt = signal<boolean>(false);
   public showAchievementModal = signal<boolean>(false);
+  public showPaymentInviteModal = signal<boolean>(false);
   public isSavingAchievement = signal<boolean>(false);
   public achievementError = signal<string | null>(null);
   public achievementSuccess = signal<string | null>(null);

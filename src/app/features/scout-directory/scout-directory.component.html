@@ -107,6 +107,18 @@
           </select>
         </div>
 
+        @if (isAdmin()) {
+        <div class="filter-group">
+          <label for="paymentStatusFilter" class="filter-label">Estado de pago (Admin)</label>
+          <select id="paymentStatusFilter" class="filter-select" [ngModel]="selectedPaymentStatus()"
+            (ngModelChange)="selectedPaymentStatus.set($event); onFilterChange()">
+            <option value="ALL">Todos</option>
+            <option value="PAID">Con plan activo</option>
+            <option value="UNPAID">Sin pagar</option>
+          </select>
+        </div>
+        }
+
         <div class="filter-group">
           <label for="yearFromFilter" class="filter-label">Año Desde</label>
           <input
@@ -336,6 +348,22 @@
           }
         </div>
 
+        <!-- Estado Administrativo (solo ADMIN) -->
+        @if (isAdmin()) {
+        <div class="admin-status-row">
+          <span class="admin-pill" [class.pill-paid]="athlete.hasActiveSubscription" [class.pill-unpaid]="!athlete.hasActiveSubscription">
+            <span class="status-dot" aria-hidden="true"></span>
+            {{ athlete.hasActiveSubscription ? 'Plan Activo' : 'Sin Pago' }}
+          </span>
+          @if (athlete.legalVerificationStatus && athlete.legalVerificationStatus !== 'APPROVED') {
+            <span class="admin-pill pill-warn">Legal: {{ athlete.legalVerificationStatus }}</span>
+          }
+          @if (athlete.isPublic === false) {
+            <span class="admin-pill pill-muted">Privado</span>
+          }
+        </div>
+        }
+
         <!-- Botones de Acción -->
         <div class="card-actions">
           @if (athlete.hasVideo && athlete.featuredVideoPlaybackUrl) {
@@ -346,19 +374,27 @@
           </button>
           }
 
-          <button type="button" class="btn-contact-whatsapp" (click)="contactTutor(athlete, $event)"
-            [disabled]="contactingAthleteId() === athlete.id"
-            title="Contactar al representante legal vía WhatsApp con mensaje preformateado">
-            <svg class="whatsapp-btn-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M12.031 2C6.495 2 2 6.495 2 12.031c0 1.905.534 3.684 1.458 5.204L2 22l4.908-1.428A9.972 9.972 0 0 0 12.031 22c5.536 0 10.031-4.495 10.031-10.031S17.567 2 12.031 2zm0 18.281c-1.636 0-3.155-.472-4.444-1.286l-.32-.202-3.18.925.938-3.1-.208-.33a8.232 8.232 0 0 1-1.31-4.257c0-4.57 3.717-8.281 8.281-8.281s8.281 3.711 8.281 8.281-3.711 8.281-8.281 8.281zm4.72-6.195c-.258-.13-1.528-.755-1.765-.841-.237-.086-.409-.13-.58.13-.173.258-.667.841-.818.992-.15.15-.301.173-.559.043-.258-.13-1.089-.401-2.073-1.278-.767-.683-1.285-1.527-1.436-1.785-.15-.258-.016-.398.113-.526.117-.116.258-.301.387-.452.13-.15.172-.258.258-.43.086-.172.043-.323-.021-.452-.065-.13-.58-1.398-.796-1.914-.209-.502-.423-.434-.58-.442l-.495-.008c-.172 0-.452.065-.688.323-.237.258-.903.882-.903 2.15s.925 2.495 1.054 2.667c.13.172 1.82 2.779 4.409 3.896.616.266 1.097.425 1.472.544.619.197 1.183.169 1.628.103.496-.074 1.528-.624 1.743-1.226.215-.602.215-1.118.15-1.226-.064-.107-.236-.172-.494-.301z" />
-            </svg>
-            <span>{{ contactingAthleteId() === athlete.id ? 'Conectando...' : 'Contactar Tutor' }}</span>
-          </button>
+          <div class="card-actions-primary">
+            <button type="button" class="btn-contact-whatsapp" (click)="contactTutor(athlete, $event)"
+              [disabled]="contactingAthleteId() === athlete.id"
+              title="Contactar al representante legal vía WhatsApp con mensaje preformateado">
+              <svg class="whatsapp-btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12.031 2C6.495 2 2 6.495 2 12.031c0 1.905.534 3.684 1.458 5.204L2 22l4.908-1.428A9.972 9.972 0 0 0 12.031 22c5.536 0 10.031-4.495 10.031-10.031S17.567 2 12.031 2zm0 18.281c-1.636 0-3.155-.472-4.444-1.286l-.32-.202-3.18.925.938-3.1-.208-.33a8.232 8.232 0 0 1-1.31-4.257c0-4.57 3.717-8.281 8.281-8.281s8.281 3.711 8.281 8.281-3.711 8.281-8.281 8.281zm4.72-6.195c-.258-.13-1.528-.755-1.765-.841-.237-.086-.409-.13-.58.13-.173.258-.667.841-.818.992-.15.15-.301.173-.559.043-.258-.13-1.089-.401-2.073-1.278-.767-.683-1.285-1.527-1.436-1.785-.15-.258-.016-.398.113-.526.117-.116.258-.301.387-.452.13-.15.172-.258.258-.43.086-.172.043-.323-.021-.452-.065-.13-.58-1.398-.796-1.914-.209-.502-.423-.434-.58-.442l-.495-.008c-.172 0-.452.065-.688.323-.237.258-.903.882-.903 2.15s.925 2.495 1.054 2.667c.13.172 1.82 2.779 4.409 3.896.616.266 1.097.425 1.472.544.619.197 1.183.169 1.628.103.496-.074 1.528-.624 1.743-1.226.215-.602.215-1.118.15-1.226-.064-.107-.236-.172-.494-.301z" />
+              </svg>
+              <span>{{ contactingAthleteId() === athlete.id ? 'Conectando...' : 'Contactar Tutor' }}</span>
+            </button>
 
-          <a [routerLink]="['/atleta', athlete.slug]" [state]="{ fromDirectory: true }" class="btn-full-profile">
-            Ficha Completa
-          </a>
+            <a [routerLink]="['/atleta', athlete.slug]" [state]="{ fromDirectory: true }" class="btn-full-profile">
+              Ficha Completa
+            </a>
+          </div>
+
+          @if (isAdmin() && !athlete.hasActiveSubscription) {
+          <button type="button" class="btn-invite-plan" (click)="openPaymentInviteModal(athlete, $event)">
+            ✉ Invitar a activar plan
+          </button>
+          }
         </div>
       </article>
       }
@@ -462,4 +498,15 @@
     </div>
   </div>
   }
+
+  <app-payment-invitation-modal
+    [open]="!!inviteModalAthlete()"
+    [athleteId]="inviteModalAthlete()?.id || null"
+    [athleteName]="inviteModalAthlete() ? (inviteModalAthlete()!.firstName + ' ' + inviteModalAthlete()!.lastName) : ''"
+    [recipientEmail]="inviteModalAthlete()?.recipientEmail || null"
+    [lastSentAt]="inviteModalAthlete()?.lastPaymentInvitationSentAt || null"
+    [lastSentCode]="inviteModalAthlete()?.lastPaymentInvitationCode || null"
+    (closed)="closePaymentInviteModal()"
+    (invitationSent)="onPaymentInvitationSent($event)"
+  ></app-payment-invitation-modal>
 </div>
