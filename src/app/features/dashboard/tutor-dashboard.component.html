@@ -412,7 +412,7 @@
       <div *ngIf="radarMetrics && radarMetrics.recentInteractions && radarMetrics.recentInteractions.length > 0" class="radar-feed-list">
         <h5 class="feed-title">Últimas Interacciones Registradas:</h5>
         <div *ngFor="let item of radarMetrics.recentInteractions" class="radar-feed-item">
-          <div class="scout-icon-avatar">🏟️</div>
+          <div class="scout-icon-avatar">{{ item.activityType === 'VIDEO_DOWNLOAD' ? '⬇️' : '🏟️' }}</div>
           <div class="scout-feed-content">
             <div class="feed-main-line">
               <strong class="scout-name">{{ item.scoutName }}</strong>
@@ -420,8 +420,8 @@
             </div>
             <div class="feed-sub-line">
               <span class="action-desc">
-                {{ item.activityType === 'WHATSAPP_CONTACT_CLICK' ? 'Inició contacto seguro para' : (item.activityType === 'PROFILE_VIEW' ? 'Consultó la ficha de' : 'Interacción con') }}
-                <strong>{{ item.athleteName }}</strong>
+                {{ item.activityType === 'WHATSAPP_CONTACT_CLICK' ? 'Inició contacto seguro para' : (item.activityType === 'VIDEO_DOWNLOAD' ? 'Descargó el video de' : (item.activityType === 'PROFILE_VIEW' ? 'Consultó la ficha de' : 'Interacción con')) }}
+                <strong>{{ item.athleteName }}</strong><ng-container *ngIf="item.activityType === 'VIDEO_DOWNLOAD' && item.videoTitle"> ({{ item.videoTitle }})</ng-container>
               </span>
               <span class="feed-time">{{ item.timestamp | date:'short' }}</span>
             </div>

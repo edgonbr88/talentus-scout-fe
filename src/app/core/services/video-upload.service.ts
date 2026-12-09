@@ -1,12 +1,18 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpEvent, HttpHeaders, HttpRequest } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpEvent, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
+import { Observable, from, switchMap } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import {
   RequestUploadRequest,
   UploadTicketResponse,
   AthleteVideoResponse
 } from '../models/video.model';
+
+export interface VideoDownloadResult {
+  status: 'DOWNLOADED' | 'PROCESSING';
+  filename?: string;
+  message?: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -71,6 +77,102 @@ export class VideoUploadService {
    */
   getVideosByAthlete(athleteId: string): Observable<AthleteVideoResponse[]> {
     return this.http.get<AthleteVideoResponse[]>(`/api/v1/athletes/${athleteId}/videos`);
+  }
+
+  /**
+   * Descarga el video MP4 oficial (exclusivo para ADMIN y SCOUT aprobados).
+   */
+  downloadVideo(videoId: string, fallbackFilename = 'talentus-scout-video.mp4'): Observable<VideoDownloadResult> {
+    return this.http
+      .get(`/api/v1/videos/${videoId}/download`, {
+        observe: 'response',
+        responseType: 'blob'
+      })
+      .pipe(
+        switchMap((response: HttpResponse<Blob>) => from(this.handleDownloadResponse(response, fallbackFilename)))
+      );
+  }
+
+  private async handleDownloadResponse(
+    response: HttpResponse<Blob>,
+    fallbackFilename: string
+  ): Promise<VideoDownloadResult> {
+    const contentType = response.headers.get('content-type') || '';
+    const blob = response.body;
+
+    if (response.status === 202) {
+      let message = 'El video se está preparando para descarga, intenta de nuevo en unos segundos.';
+      if (blob) {
+        try {
+          const parsed = JSON.parse(await blob.text());
+          if (parsed?.message) {
+            message = parsed.message;
+          }
+        } catch {
+          // Usar mensaje por defecto
+        }
+      }
+      return { status: 'PROCESSING', message };
+    }
+
+    if (contentType.includes('application/json') && blob) {
+      const parsed = JSON.parse(await blob.text());
+      const filename = parsed?.filename || fallbackFilename;
+      if (parsed?.status === 'PROCESSING') {
+        return {
+          status: 'PROCESSING',
+          filename,
+          message: parsed?.message || 'El video se está preparando para descarga, intenta de nuevo en unos segundos.'
+        };
+      }
+      if (parsed?.downloadUrl) {
+        this.triggerUrlDownload(parsed.downloadUrl, filename);
+        return { status: 'DOWNLOADED', filename };
+      }
+    }
+
+    if (!blob) {
+      throw new Error('No se recibió contenido de video para descargar.');
+    }
+
+    const filename = this.extractFilenameFromDisposition(response.headers.get('content-disposition')) || fallbackFilename;
+    this.triggerBlobDownload(blob, filename);
+    return { status: 'DOWNLOADED', filename };
+  }
+
+  private extractFilenameFromDisposition(disposition: string | null): string | null {
+    if (!disposition) return null;
+    const utf8Match = disposition.match(/filename\*=UTF-8''([^;\n]+)/i);
+    if (utf8Match?.[1]) {
+      return decodeURIComponent(utf8Match[1].replace(/["']/g, ''));
+    }
+    const asciiMatch = disposition.match(/filename="?([^";\n]+)"?/i);
+    return asciiMatch?.[1] || null;
+  }
+
+  private triggerBlobDownload(blob: Blob, filename: string): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+
+  private triggerUrlDownload(url: string, filename: string): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.rel = 'noopener noreferrer';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   /**

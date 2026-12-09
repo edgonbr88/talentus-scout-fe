@@ -423,6 +423,11 @@
         <app-video-player [playbackUrl]="activeVideoModal()!.featuredVideoPlaybackUrl!"
           [thumbnailUrl]="activeVideoModal()?.featuredVideoThumbnailUrl"
           [title]="activeVideoModal()?.featuredVideoTitle"></app-video-player>
+        @if (modalDownloadFeedback(); as fb) {
+          <div class="modal-download-feedback" [class.feedback-error]="fb.type === 'error'" role="status">
+            {{ fb.text }}
+          </div>
+        }
       </div>
 
       <footer class="modal-footer">
@@ -435,6 +440,19 @@
           </svg>
           <span>{{ contactingAthleteId() === activeVideoModal()?.id ? 'Conectando...' : 'Contactar Tutor' }}</span>
         </button>
+
+        @if (canDownloadVideo() && activeVideoModal()?.featuredVideoId) {
+          <button type="button" class="btn-download-mp4 btn-sm" (click)="downloadModalVideo(activeVideoModal()!)"
+            [disabled]="downloadingVideoId() === activeVideoModal()?.featuredVideoId"
+            title="Descargar video en formato MP4">
+            <svg class="download-mp4-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>{{ downloadingVideoId() === activeVideoModal()?.featuredVideoId ? 'Preparando descarga...' : 'Descargar video (MP4)' }}</span>
+          </button>
+        }
 
         <a [routerLink]="['/atleta', activeVideoModal()?.slug]" [state]="{ fromDirectory: true }" class="btn btn-secondary btn-sm"
           (click)="closeVideoModal()">

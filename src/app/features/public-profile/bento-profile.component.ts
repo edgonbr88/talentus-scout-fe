@@ -6,6 +6,7 @@ import { AthleteService } from '../../core/services/athlete.service';
 import { SeoService } from '../../core/services/seo.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ScoutDirectoryService } from '../../core/services/scout-directory.service';
+import { VideoUploadService } from '../../core/services/video-upload.service';
 import { AchievementCategory, PublicAthleteResponse, PublicVideoDto } from '../../core/models/athlete.model';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
 import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
@@ -35,6 +36,7 @@ export class BentoProfileComponent implements OnInit {
   private seoService = inject(SeoService);
   private authService = inject(AuthService);
   private scoutDirectoryService = inject(ScoutDirectoryService);
+  private videoUploadService = inject(VideoUploadService);
   private fb = inject(FormBuilder);
   private platformId = inject(PLATFORM_ID);
 
@@ -46,6 +48,8 @@ export class BentoProfileComponent implements OnInit {
   public errorMessage = signal<string | null>(null);
   public copiedNotification = signal<boolean>(false);
   public isDownloadingCv = signal<boolean>(false);
+  public downloadingVideoId = signal<string | null>(null);
+  public videoDownloadFeedback = signal<{ type: 'info' | 'error'; text: string } | null>(null);
   public isContacting = signal<boolean>(false);
   public showAuthPrompt = signal<boolean>(false);
   public showAchievementModal = signal<boolean>(false);
@@ -176,8 +180,45 @@ export class BentoProfileComponent implements OnInit {
     });
   }
 
+  public canDownloadVideo = computed(() => this.canViewTechnicalAnalyses());
+
   selectVideo(video: PublicVideoDto): void {
     this.activeVideo.set(video);
+    this.videoDownloadFeedback.set(null);
+  }
+
+  downloadActiveVideo(): void {
+    const video = this.activeVideo();
+    const athlete = this.athlete();
+    if (!video?.id || this.downloadingVideoId() === video.id) {
+      return;
+    }
+
+    const fallbackName = `${athlete?.slug || 'atleta'}-${video.title || 'video'}.mp4`
+      .toLowerCase()
+      .replace(/[^a-z0-9.-]+/g, '-');
+
+    this.downloadingVideoId.set(video.id);
+    this.videoDownloadFeedback.set(null);
+
+    this.videoUploadService.downloadVideo(video.id, fallbackName).subscribe({
+      next: (result) => {
+        this.downloadingVideoId.set(null);
+        if (result.status === 'PROCESSING') {
+          this.videoDownloadFeedback.set({
+            type: 'info',
+            text: result.message || 'El video se está preparando para descarga, intenta de nuevo en unos segundos.'
+          });
+        }
+      },
+      error: (err) => {
+        this.downloadingVideoId.set(null);
+        const msg = err?.status === 403
+          ? 'No tienes permisos para descargar este video.'
+          : 'No se pudo descargar el video en este momento. Intenta nuevamente.';
+        this.videoDownloadFeedback.set({ type: 'error', text: msg });
+      }
+    });
   }
 
   contactTutor(): void {

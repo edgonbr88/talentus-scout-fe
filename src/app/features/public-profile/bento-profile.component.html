@@ -192,10 +192,34 @@
         <section class="bento-card card-video">
           <div class="card-header-clean">
             <h2 class="card-title">Video de Rendimiento</h2>
-            @if (activeVideo()) {
-              <span class="card-indicator live">{{ activeVideo()?.category }}</span>
-            }
+            <div class="video-header-actions">
+              @if (activeVideo()) {
+                <span class="card-indicator live">{{ activeVideo()?.category }}</span>
+              }
+              @if (canDownloadVideo() && activeVideo(); as vid) {
+                <button
+                  type="button"
+                  class="btn-download-mp4"
+                  (click)="downloadActiveVideo()"
+                  [disabled]="downloadingVideoId() === vid.id"
+                  title="Descargar video en formato MP4"
+                >
+                  <svg class="download-mp4-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>{{ downloadingVideoId() === vid.id ? 'Preparando descarga...' : 'Descargar video (MP4)' }}</span>
+                </button>
+              }
+            </div>
           </div>
+
+          @if (videoDownloadFeedback(); as fb) {
+            <div class="video-download-feedback" [class.feedback-error]="fb.type === 'error'" role="status">
+              {{ fb.text }}
+            </div>
+          }
 
           @if (activeVideo(); as vid) {
             <div class="video-display-area">
