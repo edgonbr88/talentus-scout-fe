@@ -581,9 +581,18 @@ describe('TutorDashboardComponent - TS-29 Video Upload Restrictions', () => {
       const athleteProOnly: AthleteSummary = {
         ...mockAthlete1,
         subscriptionStatus: 'ACTIVE',
-        hasIdentityDocument: false
+        hasIdentityDocument: false,
+        legalVerificationStatus: 'PENDING_REVIEW'
       };
       expect(component.isAthleteVisible(athleteProOnly)).toBeFalse();
+
+      const athleteClubApprovedNoDoc: AthleteSummary = {
+        ...mockAthlete1,
+        subscriptionStatus: 'ACTIVE',
+        hasIdentityDocument: false,
+        legalVerificationStatus: 'APPROVED'
+      };
+      expect(component.isAthleteVisible(athleteClubApprovedNoDoc)).toBeTrue();
 
       const athleteDocOnly: AthleteSummary = {
         ...mockAthlete1,

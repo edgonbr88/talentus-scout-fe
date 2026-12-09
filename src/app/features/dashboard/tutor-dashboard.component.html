@@ -119,7 +119,7 @@
                 <span *ngIf="athlete.legalVerificationStatus === 'APPROVED'" class="badge badge-legal-approved" title="Patria potestad auditada y verificada oficialmente">🛡️ PATRIA POTESTAD VERIFICADA</span>
                 <span *ngIf="athlete.hasIdentityDocument && (!athlete.legalVerificationStatus || athlete.legalVerificationStatus === 'PENDING_REVIEW')" class="badge badge-legal-pending" title="Documentación en revisión por el equipo legal">⏳ REVISIÓN LEGAL PENDIENTE</span>
                 <span *ngIf="athlete.legalVerificationStatus === 'REJECTED'" class="badge badge-legal-rejected" title="Documentación observada, requiere corrección">❌ DOCUMENTACIÓN OBSERVADA</span>
-                <span *ngIf="!athlete.hasIdentityDocument" class="badge badge-doc-pending" title="Pendiente consignar documento de identidad">⚠️ DOC. IDENTIDAD PENDIENTE</span>
+                <span *ngIf="!athlete.hasIdentityDocument && athlete.legalVerificationStatus !== 'APPROVED'" class="badge badge-doc-pending" title="Pendiente consignar documento de identidad">⚠️ DOC. IDENTIDAD PENDIENTE</span>
               </div>
 
               <div class="athlete-specs">
@@ -173,17 +173,17 @@
                 </button>
               </div>
 
-              <!-- Condición 2: Documento de Identidad -->
-              <div class="checklist-item" [class.is-completed]="athlete.hasIdentityDocument" [class.is-pending]="!athlete.hasIdentityDocument">
+              <!-- Condición 2: Verificación Legal (LOPNNA) -->
+              <div class="checklist-item" [class.is-completed]="athlete.legalVerificationStatus === 'APPROVED' || athlete.hasIdentityDocument" [class.is-pending]="athlete.legalVerificationStatus !== 'APPROVED' && !athlete.hasIdentityDocument">
                 <div class="item-left">
-                  <span class="item-icon">{{ athlete.hasIdentityDocument ? '✓' : '⚠️' }}</span>
+                  <span class="item-icon">{{ (athlete.legalVerificationStatus === 'APPROVED' || athlete.hasIdentityDocument) ? '✓' : '⚠️' }}</span>
                   <span class="item-text">
-                    <strong>Documento Legal (LOPNNA):</strong>
-                    {{ athlete.hasIdentityDocument ? 'Documento de identidad consignado conforme a normativa.' : 'Documento legal pendiente — Obligatorio para certificar la patria potestad.' }}
+                    <strong>Verificación Legal (LOPNNA):</strong>
+                    {{ athlete.legalVerificationStatus === 'APPROVED' ? 'Patria potestad verificada conforme a la normativa.' : (athlete.hasIdentityDocument ? 'Documento de identidad consignado — en revisión por el equipo legal.' : 'Documento legal pendiente — Obligatorio para certificar la patria potestad.') }}
                   </span>
                 </div>
                 <button
-                  *ngIf="!athlete.hasIdentityDocument"
+                  *ngIf="!athlete.hasIdentityDocument && athlete.legalVerificationStatus !== 'APPROVED'"
                   class="btn btn-warning-action btn-sm btn-upload-doc-checklist"
                   (click)="openIdentityModal(athlete)"
                   type="button">

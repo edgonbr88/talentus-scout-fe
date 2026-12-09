@@ -29,7 +29,7 @@
           <span class="trust-icon" aria-hidden="true">✓</span>
           <div>
             <strong>Control parental exclusivo</strong>
-            <span>Ningún perfil juvenil se publica sin tu validación y respaldo documental.</span>
+            <span>El perfil de tu representado solo se habilita públicamente tras tu confirmación expresa de patria potestad.</span>
           </div>
         </li>
         <li class="trust-item">
@@ -194,6 +194,37 @@
                       Confirma tu contraseña para continuar.
                     }
                   </span>
+                </div>
+              }
+            </div>
+
+            <div class="consent-box" [class.is-invalid]="showConsentError()">
+              <div class="consent-box-header">
+                <span class="consent-title">Consentimiento legal y patria potestad (LOPNNA Art. 65)</span>
+                <span class="required-mark" aria-hidden="true">*</span>
+              </div>
+              <label for="tutor-lopnna-consent" class="consent-label">
+                <input
+                  id="tutor-lopnna-consent"
+                  name="acceptLopnnaTerms"
+                  type="checkbox"
+                  formControlName="acceptLopnnaTerms"
+                  class="consent-checkbox"
+                  required
+                  [attr.aria-invalid]="showConsentError() ? 'true' : 'false'"
+                  [attr.aria-describedby]="getConsentDescribedBy()"
+                />
+                <span class="consent-text">
+                  Declaro bajo fe de juramento que soy el padre, madre o representante legal con patria potestad del atleta precargado por la organización deportiva, y autorizo expresamente la activación, gestión y publicación de su ficha deportiva en Talentus Scout.
+                </span>
+              </label>
+              <p id="lopnna-consent-hint" class="consent-trace-note">
+                Al activar tu cuenta registraremos fecha, hora e IP de conexión como respaldo legal de tu consentimiento.
+              </p>
+              @if (showConsentError()) {
+                <div id="lopnna-consent-error" class="form-error">
+                  <span aria-hidden="true">Error:</span>
+                  <span>Debes aceptar el consentimiento LOPNNA y confirmar la patria potestad para activar tu cuenta.</span>
                 </div>
               }
             </div>

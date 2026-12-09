@@ -46,7 +46,8 @@ export class TutorActivationComponent implements OnInit {
   activationForm: FormGroup = this.fb.group(
     {
       password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]]
+      confirmPassword: ['', [Validators.required]],
+      acceptLopnnaTerms: [false, [Validators.requiredTrue]]
     },
     { validators: this.passwordMatchValidator }
   );
@@ -93,6 +94,15 @@ export class TutorActivationComponent implements OnInit {
     return this.showConfirmError() ? 'confirm-password-error' : null;
   }
 
+  showConsentError(): boolean {
+    const ctrl = this.activationForm.get('acceptLopnnaTerms');
+    return Boolean(ctrl && ctrl.invalid && (ctrl.touched || this.hasSubmitted()));
+  }
+
+  getConsentDescribedBy(): string {
+    return this.showConsentError() ? 'lopnna-consent-hint lopnna-consent-error' : 'lopnna-consent-hint';
+  }
+
   togglePasswordVisibility(): void {
     this.showPassword.update((v) => !v);
   }
@@ -114,20 +124,26 @@ export class TutorActivationComponent implements OnInit {
     }
 
     if (this.activationForm.invalid) {
-      const firstInvalidId = this.showPasswordError() ? 'tutor-password' : 'tutor-confirm-password';
+      let firstInvalidId = 'tutor-lopnna-consent';
+      if (this.showPasswordError()) {
+        firstInvalidId = 'tutor-password';
+      } else if (this.showConfirmError()) {
+        firstInvalidId = 'tutor-confirm-password';
+      }
       this.document.getElementById(firstInvalidId)?.focus();
-      this.liveAnnouncement.set('Revisa los campos marcados antes de activar tu cuenta.');
+      this.liveAnnouncement.set('Revisa los campos marcados y acepta el consentimiento LOPNNA antes de activar tu cuenta.');
       return;
     }
 
     const password = String(this.activationForm.get('password')?.value || '');
+    const acceptLopnnaTerms = Boolean(this.activationForm.get('acceptLopnnaTerms')?.value);
     this.isSubmitting.set(true);
 
-    this.bulkImportService.activateTutor({ token: this.token(), password }).subscribe({
+    this.bulkImportService.activateTutor({ token: this.token(), password, acceptLopnnaTerms }).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
         this.wasRejected.set(false);
-        const msg = res.message || 'Tu cuenta de tutor legal ha sido activada. Ya puedes ingresar al portal.';
+        const msg = res.message || 'Tu cuenta de tutor legal ha sido activada y tu consentimiento LOPNNA quedó registrado. Ya puedes ingresar al portal.';
         this.successMessage.set(msg);
         this.liveAnnouncement.set(msg);
       },
