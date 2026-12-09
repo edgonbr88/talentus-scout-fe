@@ -88,30 +88,6 @@ import { environment } from '../../../../environments/environment';
       flex-shrink: 0;
     }
 
-    .oauth-config-trigger {
-      margin-top: 4px;
-      text-align: center;
-    }
-
-    .btn-config-oauth {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 4px;
-      transition: color 0.15s ease;
-    }
-
-    .btn-config-oauth:hover {
-      color: #38bdf8;
-      text-decoration: underline;
-    }
-
     /* Divider */
     .auth-divider {
       display: flex;
