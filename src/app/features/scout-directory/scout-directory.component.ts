@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, merge } from 'rxjs';
 import { ScoutDirectoryService } from '../../core/services/scout-directory.service';
+import { VideoUploadService } from '../../core/services/video-upload.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageResponse, ScoutDirectoryAthleteItem, ScoutDirectoryFilters } from '../../core/models/scout-directory.model';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
@@ -19,6 +20,7 @@ import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 })
 export class ScoutDirectoryComponent implements OnInit {
   private directoryService = inject(ScoutDirectoryService);
+  private videoUploadService = inject(VideoUploadService);
   private destroyRef = inject(DestroyRef);
   authService = inject(AuthService);
 
@@ -41,6 +43,8 @@ export class ScoutDirectoryComponent implements OnInit {
   // Modal de Reproducción Rápida
   activeVideoModal = signal<ScoutDirectoryAthleteItem | null>(null);
   modalClubLogoFailed = signal<boolean>(false);
+  downloadingVideoId = signal<string | null>(null);
+  modalDownloadFeedback = signal<{ type: 'info' | 'error'; text: string } | null>(null);
 
   // Control reactivo de escudos de club con error de carga
   failedClubLogos = signal<Set<string>>(new Set<string>());
@@ -333,6 +337,7 @@ export class ScoutDirectoryComponent implements OnInit {
   openVideoModal(athlete: ScoutDirectoryAthleteItem): void {
     if (athlete.hasVideo && athlete.featuredVideoPlaybackUrl) {
       this.modalClubLogoFailed.set(false);
+      this.modalDownloadFeedback.set(null);
       this.activeVideoModal.set(athlete);
     }
   }
@@ -340,6 +345,47 @@ export class ScoutDirectoryComponent implements OnInit {
   closeVideoModal(): void {
     this.activeVideoModal.set(null);
     this.modalClubLogoFailed.set(false);
+    this.modalDownloadFeedback.set(null);
+  }
+
+  canDownloadVideo(): boolean {
+    const user = this.authService.currentUser();
+    if (!user) return false;
+    if (user.role === 'ADMIN') return true;
+    return user.role === 'SCOUT' && user.scoutVerificationStatus === 'APPROVED';
+  }
+
+  downloadModalVideo(athlete: ScoutDirectoryAthleteItem): void {
+    const videoId = athlete.featuredVideoId;
+    if (!videoId || this.downloadingVideoId() === videoId) {
+      return;
+    }
+
+    const fallbackName = `${athlete.slug || 'atleta'}-${athlete.featuredVideoTitle || 'video'}.mp4`
+      .toLowerCase()
+      .replace(/[^a-z0-9.-]+/g, '-');
+
+    this.downloadingVideoId.set(videoId);
+    this.modalDownloadFeedback.set(null);
+
+    this.videoUploadService.downloadVideo(videoId, fallbackName).subscribe({
+      next: (result) => {
+        this.downloadingVideoId.set(null);
+        if (result.status === 'PROCESSING') {
+          this.modalDownloadFeedback.set({
+            type: 'info',
+            text: result.message || 'El video se está preparando para descarga, intenta de nuevo en unos segundos.'
+          });
+        }
+      },
+      error: (err) => {
+        this.downloadingVideoId.set(null);
+        const msg = err?.status === 403
+          ? 'No tienes permisos para descargar este video.'
+          : 'No se pudo descargar el video en este momento. Intenta nuevamente.';
+        this.modalDownloadFeedback.set({ type: 'error', text: msg });
+      }
+    });
   }
 
   onClubLogoError(athleteId: string): void {

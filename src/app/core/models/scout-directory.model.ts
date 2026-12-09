@@ -20,6 +20,7 @@ export interface ScoutDirectoryAthleteItem {
   slug: string;
   verifiedBadgesCount: number;
   hasVideo: boolean;
+  featuredVideoId?: string;
   featuredVideoPlaybackUrl?: string;
   featuredVideoThumbnailUrl?: string;
   featuredVideoTitle?: string;

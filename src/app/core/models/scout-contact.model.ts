@@ -15,6 +15,7 @@ export interface ScoutInteractionItem {
   activityType: string;
   athleteId: string;
   athleteName: string;
+  videoTitle?: string;
   timestamp: string;
 }
 

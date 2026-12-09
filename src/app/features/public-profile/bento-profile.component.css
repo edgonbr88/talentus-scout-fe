@@ -1393,3 +1393,60 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* === TS-89: Descarga de Video MP4 (Admin & Scout Acreditado) === */
+.video-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-download-mp4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-download-mp4:hover:not(:disabled) {
+  background: #10b981;
+  border-color: #10b981;
+  color: #020617;
+  transform: translateY(-1px);
+}
+
+.btn-download-mp4:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.download-mp4-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.video-download-feedback {
+  margin-bottom: 0.85rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #a7f3d0;
+}
+
+.video-download-feedback.feedback-error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
