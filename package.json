@@ -42,5 +42,18 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.5.2"
+  },
+  "overrides": {
+    "piscina": "^4.9.4",
+    "postcss": "^8.5.34",
+    "rollup": "^4.59.0",
+    "webpack-dev-middleware": "^7.4.6",
+    "websocket-driver": "^0.8.3",
+    "serialize-javascript": "^7.1.5",
+    "tar": "^8.1.6",
+    "sigstore": "^4.1.1",
+    "tmp": "^0.2.7",
+    "picomatch@4.0.2": "^4.0.4",
+    "http-proxy-middleware@3.0.5": "^3.0.11"
   }
 }
