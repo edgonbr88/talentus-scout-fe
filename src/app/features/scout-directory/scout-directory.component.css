@@ -498,17 +498,25 @@
 .card-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
+  min-width: 0;
 }
 
 .position-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
   font-size: 11px;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: var(--radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
 }
 
 .badge-attack {
@@ -538,16 +546,6 @@
 .badge-neutral {
   background: var(--color-surface-hover);
   color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
-}
-
-.category-chip {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-main);
-  background: var(--color-surface-elevated);
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
 }
 

@@ -19,7 +19,6 @@ describe('ScoutDirectoryComponent', () => {
       lastName: 'Gómez',
       birthDate: '2010-05-20',
       birthYear: 2010,
-      category: 'Sub-17',
       primaryPosition: 'DELANTERO_CENTRO',
       preferredFoot: 'ZURDO',
       heightCm: 174,
@@ -44,7 +43,6 @@ describe('ScoutDirectoryComponent', () => {
       lastName: 'Silva',
       birthDate: '2008-09-10',
       birthYear: 2008,
-      category: 'Sub-20',
       primaryPosition: 'DEFENSA_CENTRAL',
       preferredFoot: 'DIESTRO',
       nationality: 'Venezolana',
@@ -102,15 +100,34 @@ describe('ScoutDirectoryComponent', () => {
     expect(component.totalElements()).toBe(2);
   });
 
-  it('debe mostrar el buscador de texto en lugar de los chips superiores y conservar el badge de categoría en tarjetas (TS-81)', () => {
+  it('debe mostrar el buscador de texto y no renderizar etiquetas de categoría Sub-XX en las tarjetas (TS-81 / TS-91)', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('.chip-button').length).toBe(0);
     expect(compiled.querySelector('#directorySearchInput')).toBeTruthy();
 
     const categoryBadges = compiled.querySelectorAll('.athlete-bento-card .category-chip');
-    expect(categoryBadges.length).toBe(2);
-    expect(categoryBadges[0].textContent).toContain('Sub-17');
-    expect(categoryBadges[1].textContent).toContain('Sub-20');
+    expect(categoryBadges.length).toBe(0);
+
+    const cards = compiled.querySelectorAll('.athlete-bento-card');
+    expect(cards.length).toBe(2);
+
+    const positionBadges = compiled.querySelectorAll('.athlete-bento-card .card-topbar .position-badge');
+    expect(positionBadges.length).toBe(2);
+    expect(positionBadges[0].textContent?.trim()).toBe('DELANTERO_CENTRO');
+    expect(positionBadges[1].textContent?.trim()).toBe('DEFENSA_CENTRAL');
+
+    cards.forEach((card) => {
+      const topbar = card.querySelector('.card-topbar');
+      expect(topbar?.children.length).toBe(1);
+      const cardText = card.textContent ?? '';
+      expect(cardText).not.toContain('Sub-15');
+      expect(cardText).not.toContain('Sub-17');
+      expect(cardText).not.toContain('Sub-20');
+      expect(cardText).not.toContain('Senior');
+    });
+
+    expect(cards[0].querySelector('.card-metrics')?.textContent).toContain('2010');
+    expect(cards[1].querySelector('.card-metrics')?.textContent).toContain('2008');
   });
 
   it('debe mostrar estatura y peso en tarjetas cuando están disponibles (TS-81)', () => {

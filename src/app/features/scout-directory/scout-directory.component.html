@@ -258,12 +258,11 @@
     <div class="athletes-bento-grid">
       @for (athlete of athletes(); track athlete.id) {
       <article class="athlete-bento-card">
-        <!-- Cabecera de la Tarjeta con Badges -->
+        <!-- Cabecera de la Tarjeta con Posición -->
         <div class="card-topbar">
           <span class="position-badge" [ngClass]="getPositionBadgeClass(athlete.primaryPosition)">
             {{ athlete.primaryPosition }}
           </span>
-          <span class="category-chip">{{ athlete.category }}</span>
         </div>
 
         <!-- Identidad del Atleta -->
