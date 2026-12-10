@@ -4,7 +4,6 @@ export interface ScoutDirectoryAthleteItem {
   lastName: string;
   birthDate: string;
   birthYear: number;
-  category: string;
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
