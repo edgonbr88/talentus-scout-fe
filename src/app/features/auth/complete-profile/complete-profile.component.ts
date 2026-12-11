@@ -269,6 +269,10 @@ export class CompleteProfileComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.authService.currentUser()?.isProfileCompleted === true) {
+      this.authService.navigateByRole();
+      return;
+    }
     this.updateRoleValidators('TUTOR');
   }
 
@@ -316,7 +320,7 @@ export class CompleteProfileComponent implements OnInit {
       next: (res) => {
         this.isLoading = false;
         if (res.role === 'SCOUT') {
-          this.router.navigate(['/scout/directory']);
+          this.router.navigate(['/auth/scout-pending-audit']);
         } else {
           this.router.navigate(['/dashboard']);
         }

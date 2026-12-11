@@ -40,9 +40,10 @@ export class AuthService {
   readonly canAccessAthleteDashboard = computed(() => this.isTutor() || this.isAthlete());
   readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
   readonly isScout = computed(() => this.currentUser()?.role === 'SCOUT');
-  readonly isVerifiedScout = computed(() => 
-    this.currentUser()?.role === 'SCOUT' && 
-    (this.currentUser()?.scoutVerificationStatus === 'APPROVED' || this.currentUser()?.status === 'ACTIVE')
+  readonly isVerifiedScout = computed(() =>
+    this.currentUser()?.role === 'SCOUT' &&
+    this.currentUser()?.scoutVerificationStatus === 'APPROVED' &&
+    this.currentUser()?.status === 'ACTIVE'
   );
   readonly canAccessDirectory = computed(() => this.isAdmin() || this.isVerifiedScout());
   readonly canAccessBulkImport = computed(() => this.isVerifiedScout() && this.currentUser()?.bulkImportEnabled === true);
@@ -215,6 +216,8 @@ export class AuthService {
           email: res.email,
           fullName: res.fullName,
           role: res.role,
+          status: res.role === 'SCOUT' ? 'PENDING_VERIFICATION' : 'ACTIVE',
+          scoutVerificationStatus: res.role === 'SCOUT' ? 'PENDING' : undefined,
           isProfileCompleted: true
         });
       })
@@ -258,8 +261,6 @@ export class AuthService {
       } else {
         this.router.navigate(['/auth/scout-pending-audit']);
       }
-    } else if (targetRole === 'VERIFIER_ORG') {
-      this.router.navigate(['/scout/directory']);
     } else {
       this.router.navigate(['/dashboard']);
     }

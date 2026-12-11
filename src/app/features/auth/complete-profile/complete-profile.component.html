@@ -54,22 +54,6 @@
               <span class="radio-indicator"></span>
             </div>
           </div>
-
-          <!-- OPCIÓN ORGANIZACIÓN -->
-          <div
-            class="role-card"
-            [class.selected]="selectedRole === 'VERIFIER_ORG'"
-            (click)="setRole('VERIFIER_ORG')"
-          >
-            <div class="role-icon-box">⚽</div>
-            <div class="role-info">
-              <h3 class="role-name">Academia o Club</h3>
-              <p class="role-desc">Directiva o cuerpo técnico. Certifica evaluaciones, insignias y trayectoria deportiva.</p>
-            </div>
-            <div class="role-check">
-              <span class="radio-indicator"></span>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -95,8 +79,8 @@
         }
       </div>
 
-      <!-- CAMPOS CONDICIONALES PARA SCOUT / CLUB -->
-      @if (selectedRole === 'SCOUT' || selectedRole === 'VERIFIER_ORG') {
+      <!-- CAMPOS CONDICIONALES PARA SCOUT -->
+      @if (selectedRole === 'SCOUT') {
         <div class="form-group">
           <label for="organizationName" class="form-label">Nombre de la Organización, Club o Agencia</label>
           <input
@@ -108,29 +92,27 @@
           />
         </div>
 
-        @if (selectedRole === 'SCOUT') {
-          <div class="form-group">
-            <label for="scoutRole" class="form-label">Cargo o Posición Deportiva</label>
-            <input
-              id="scoutRole"
-              type="text"
-              formControlName="scoutRole"
-              class="form-control"
-              placeholder="Ej: Director de Captación Juvenil / Agente FIFA"
-            />
-          </div>
+        <div class="form-group">
+          <label for="scoutRole" class="form-label">Cargo o Posición Deportiva</label>
+          <input
+            id="scoutRole"
+            type="text"
+            formControlName="scoutRole"
+            class="form-control"
+            placeholder="Ej: Director de Captación Juvenil / Agente FIFA"
+          />
+        </div>
 
-          <div class="form-group">
-            <label for="linkedinUrl" class="form-label">Perfil de LinkedIn o Portafolio Profesional (Opcional)</label>
-            <input
-              id="linkedinUrl"
-              type="url"
-              formControlName="linkedinUrl"
-              class="form-control"
-              placeholder="https://linkedin.com/in/tu-perfil"
-            />
-          </div>
-        }
+        <div class="form-group">
+          <label for="linkedinUrl" class="form-label">Perfil de LinkedIn o Portafolio Profesional (Opcional)</label>
+          <input
+            id="linkedinUrl"
+            type="url"
+            formControlName="linkedinUrl"
+            class="form-control"
+            placeholder="https://linkedin.com/in/tu-perfil"
+          />
+        </div>
       }
 
       <!-- MARCO DE PROTECCIÓN LEGAL Y SALVAGUARDA DEL MENOR (SOLO TUTOR) -->
