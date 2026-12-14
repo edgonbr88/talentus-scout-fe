@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AthleteSummary, CreateAthleteRequest, UpdateAthleteRequest, ClubDto, PublicAthleteResponse } from '../models/athlete.model';
 import { TutorRadarMetricsResponse } from '../models/scout-contact.model';
+import { YouTubeMediaResponse } from '../models/youtube-media.model';
 
 @Injectable({
   providedIn: 'root'
@@ -32,6 +33,14 @@ export class AthleteService {
 
   getPublicAthleteBySlug(slug: string): Observable<PublicAthleteResponse> {
     return this.http.get<PublicAthleteResponse>(`/api/v1/athletes/public/${slug}`);
+  }
+
+  getAthleteYouTubeMedia(athleteId: string, pageToken?: string | null): Observable<YouTubeMediaResponse> {
+    let params = new HttpParams();
+    if (pageToken && pageToken.trim().length > 0) {
+      params = params.set('pageToken', pageToken.trim());
+    }
+    return this.http.get<YouTubeMediaResponse>(`/api/v1/athletes/${athleteId}/youtube-media`, { params });
   }
 
   downloadAthleteCvPdf(athleteId: string): Observable<Blob> {

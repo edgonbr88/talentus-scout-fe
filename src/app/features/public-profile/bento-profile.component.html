@@ -80,6 +80,14 @@
         (closed)="showPaymentInviteModal.set(false)"
       ></app-payment-invitation-modal>
 
+      <app-youtube-viewer-modal
+        [open]="showYouTubeModal()"
+        [athleteId]="a.id"
+        [athleteName]="a.fullName"
+        (closed)="closeYouTubeModal()"
+        (videoPlayed)="onYouTubeVideoPlayed()"
+      ></app-youtube-viewer-modal>
+
       <!-- Grilla Bento Grid Deportiva -->
       <div class="bento-grid">
         <!-- TARJETA 1: HERO & IDENTIDAD DEPORTIVA -->
@@ -338,7 +346,7 @@
           </div>
         </section>
 
-        <!-- TARJETA 5 (TS-86): REDES SOCIALES Y PLATAFORMAS DE VIDEO EXTERNO (SOLO SCOUTS APROBADOS / ADMIN) -->
+        <!-- TARJETA 5 (TS-86 / TS-93): REDES SOCIALES Y PLATAFORMAS DE VIDEO EXTERNO -->
         @if (canViewSocialLinks()) {
           @if (a.socialLinks; as links) {
             <section class="bento-card card-social-links" aria-label="Redes sociales y plataformas de video externo">
@@ -349,7 +357,11 @@
                     Canales deportivos y plataformas de análisis enlazados por el representante legal.
                   </p>
                 </div>
-                <span class="card-indicator medical">Acceso Scout Acreditado</span>
+                @if (isOwnerPreview()) {
+                  <span class="card-indicator">Vista Previa Titular</span>
+                } @else {
+                  <span class="card-indicator medical">Acceso Scout Acreditado</span>
+                }
               </div>
 
               <div class="social-links-grid">
@@ -396,11 +408,10 @@
                 }
 
                 @if (isSafeExternalUrl(links.youtubeUrl)) {
-                  <a
-                    class="social-link-tile tile-youtube"
-                    [href]="links.youtubeUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    class="social-link-tile tile-youtube tile-youtube-btn"
+                    (click)="openYouTubeModal()"
                   >
                     <span class="social-tile-icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="currentColor">
@@ -409,10 +420,10 @@
                     </span>
                     <span class="social-tile-body">
                       <span class="social-tile-name">YouTube</span>
-                      <span class="social-tile-hint">Partidos y highlights</span>
+                      <span class="social-tile-hint">Ver videos aquí</span>
                     </span>
-                    <span class="social-tile-ext" aria-hidden="true">↗</span>
-                  </a>
+                    <span class="social-tile-play" aria-hidden="true">▶</span>
+                  </button>
                 }
 
                 @if (isSafeExternalUrl(links.otherPlatformUrl)) {

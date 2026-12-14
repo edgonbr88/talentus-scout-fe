@@ -479,7 +479,7 @@
           <h5 class="feed-title">Últimas Interacciones Registradas:</h5>
           @for (item of radarMetrics.recentInteractions; track item) {
             <div class="radar-feed-item">
-              <div class="scout-icon-avatar">{{ item.activityType === 'VIDEO_DOWNLOAD' ? '⬇️' : '🏟️' }}</div>
+              <div class="scout-icon-avatar">{{ item.activityType === 'VIDEO_DOWNLOAD' ? '⬇️' : (item.activityType === 'YOUTUBE_VIDEO_PLAY' ? '▶️' : '🏟️') }}</div>
               <div class="scout-feed-content">
                 <div class="feed-main-line">
                   <strong class="scout-name">{{ item.scoutName }}</strong>
@@ -487,7 +487,7 @@
                 </div>
                 <div class="feed-sub-line">
                   <span class="action-desc">
-                    {{ item.activityType === 'WHATSAPP_CONTACT_CLICK' ? 'Inició contacto seguro para' : (item.activityType === 'VIDEO_DOWNLOAD' ? 'Descargó el video de' : (item.activityType === 'PROFILE_VIEW' ? 'Consultó la ficha de' : 'Interacción con')) }}
+                    {{ item.activityType === 'WHATSAPP_CONTACT_CLICK' ? 'Inició contacto seguro para' : (item.activityType === 'VIDEO_DOWNLOAD' ? 'Descargó el video de' : (item.activityType === 'YOUTUBE_VIDEO_PLAY' ? 'Reprodujo un video de YouTube de' : (item.activityType === 'PROFILE_VIEW' ? 'Consultó la ficha de' : 'Interacción con'))) }}
                     <strong>{{ item.athleteName }}</strong>@if (item.activityType === 'VIDEO_DOWNLOAD' && item.videoTitle) {
                     ({{ item.videoTitle }})
                   }
