@@ -1,5 +1,5 @@
 import { APP_BASE_HREF } from '@angular/common';
-import { CommonEngine } from '@angular/ssr';
+import { CommonEngine } from '@angular/ssr/node';
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -12,7 +12,24 @@ export function app(): express.Express {
   const browserDistFolder = resolve(serverDistFolder, '../browser');
   const indexHtml = join(serverDistFolder, 'index.server.html');
 
-  const commonEngine = new CommonEngine();
+  const defaultAllowedHosts = [
+    'localhost',
+    '127.0.0.1',
+    'talentusscout.com',
+    '*.talentusscout.com',
+    'talentus.app',
+    '*.talentus.app',
+    '*.run.app',
+    'talentus-scout-fe',
+  ];
+  const extraAllowedHosts = (process.env['ALLOWED_HOSTS'] || '')
+    .split(',')
+    .map((host) => host.trim())
+    .filter((host) => host.length > 0);
+
+  const commonEngine = new CommonEngine({
+    allowedHosts: Array.from(new Set([...defaultAllowedHosts, ...extraAllowedHosts])),
+  });
 
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
@@ -62,7 +79,13 @@ export function app(): express.Express {
         noCacheHtml(res);
         res.send(html);
       })
-      .catch((err) => next(err));
+      .catch((err) => {
+        if (err instanceof Error && err.message.includes('is not allowed')) {
+          res.status(400).type('text/plain').send('Bad Request: Host not allowed');
+          return;
+        }
+        next(err);
+      });
   });
 
   return server;

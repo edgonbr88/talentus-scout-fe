@@ -18,11 +18,10 @@ import {
 } from '../../../core/models/payment.model';
 
 @Component({
-  selector: 'app-admin-payments',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DatePipe, DecimalPipe, AdminHeaderComponent],
-  templateUrl: './admin-payments.component.html',
-  styleUrls: ['./admin-payments.component.css']
+    selector: 'app-admin-payments',
+    imports: [CommonModule, FormsModule, RouterLink, DatePipe, DecimalPipe, AdminHeaderComponent],
+    templateUrl: './admin-payments.component.html',
+    styleUrls: ['./admin-payments.component.css']
 })
 export class AdminPaymentsComponent implements OnInit {
   private paymentService = inject(PaymentService);

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -10,11 +10,10 @@ import { WebcamSelfieCaptureComponent } from '../../../shared/components/webcam-
 import { environment } from '../../../../environments/environment';
 
 @Component({
-  selector: 'app-register-tutor',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent, WebcamSelfieCaptureComponent],
-  templateUrl: './register-tutor.component.html',
-  styles: [`
+    selector: 'app-register-tutor',
+    imports: [ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent, WebcamSelfieCaptureComponent],
+    templateUrl: './register-tutor.component.html',
+    styles: [`
     .auth-wrapper {
       min-height: calc(100vh - 180px);
       display: flex;

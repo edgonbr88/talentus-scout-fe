@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal, computed, PLATFORM_ID } from '@angular/core';
-import { CommonModule, Location, isPlatformBrowser } from '@angular/common';
+import { Location, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AthleteService } from '../../core/services/athlete.service';
@@ -15,10 +15,8 @@ import { ScoutTechnicalAnalysesComponent } from './components/scout-technical-an
 import { PaymentInvitationModalComponent } from '../../shared/components/payment-invitation-modal/payment-invitation-modal.component';
 
 @Component({
-  selector: 'app-bento-profile',
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: 'app-bento-profile',
+    imports: [
     RouterModule,
     ReactiveFormsModule,
     VideoPlayerComponent,
@@ -26,9 +24,9 @@ import { PaymentInvitationModalComponent } from '../../shared/components/payment
     BrandLogoComponent,
     ScoutTechnicalAnalysesComponent,
     PaymentInvitationModalComponent
-  ],
-  templateUrl: './bento-profile.component.html',
-  styleUrls: ['./bento-profile.component.css']
+],
+    templateUrl: './bento-profile.component.html',
+    styleUrls: ['./bento-profile.component.css']
 })
 export class BentoProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);

@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SocialAuthManagerService } from '../../../core/auth/social-auth-manager.service';
 
 @Component({
-  selector: 'app-oauth-config-modal',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './oauth-config-modal.component.html',
-  styles: [`
+    selector: 'app-oauth-config-modal',
+    imports: [ReactiveFormsModule],
+    templateUrl: './oauth-config-modal.component.html',
+    styles: [`
     .modal-backdrop {
       position: fixed;
       top: 0;

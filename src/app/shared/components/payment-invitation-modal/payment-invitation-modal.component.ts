@@ -8,11 +8,10 @@ import {
 } from '../../../core/services/payment-invitation.service';
 
 @Component({
-  selector: 'app-payment-invitation-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './payment-invitation-modal.component.html',
-  styleUrls: ['./payment-invitation-modal.component.css']
+    selector: 'app-payment-invitation-modal',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './payment-invitation-modal.component.html',
+    styleUrls: ['./payment-invitation-modal.component.css']
 })
 export class PaymentInvitationModalComponent implements OnChanges, OnDestroy {
   private invitationService = inject(PaymentInvitationService);

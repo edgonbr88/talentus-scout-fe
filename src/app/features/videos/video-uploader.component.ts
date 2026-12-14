@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, inject, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -15,11 +15,10 @@ const ALLOWED_MIME_TYPES = ['video/mp4', 'video/quicktime'];
 const ALLOWED_EXTENSIONS = ['.mp4', '.mov'];
 
 @Component({
-  selector: 'app-video-uploader',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './video-uploader.component.html',
-  styles: [`
+    selector: 'app-video-uploader',
+    imports: [FormsModule],
+    templateUrl: './video-uploader.component.html',
+    styles: [`
     .video-uploader-card {
       background-color: #1E293B;
       border: 1px solid #334155;

@@ -10,15 +10,14 @@ import {
   inject,
   PLATFORM_ID
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import Hls from 'hls.js';
 
 @Component({
-  selector: 'app-video-player',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './video-player.component.html',
-  styleUrls: ['./video-player.component.css']
+    selector: 'app-video-player',
+    imports: [],
+    templateUrl: './video-player.component.html',
+    styleUrls: ['./video-player.component.css']
 })
 export class VideoPlayerComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) playbackUrl!: string;

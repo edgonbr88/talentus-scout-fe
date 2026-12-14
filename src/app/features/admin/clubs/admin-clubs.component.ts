@@ -12,11 +12,10 @@ import {
 } from '../../../core/models/admin-club.model';
 
 @Component({
-  selector: 'app-admin-clubs',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AdminHeaderComponent],
-  templateUrl: './admin-clubs.component.html',
-  styleUrls: ['./admin-clubs.component.css']
+    selector: 'app-admin-clubs',
+    imports: [CommonModule, FormsModule, RouterLink, AdminHeaderComponent],
+    templateUrl: './admin-clubs.component.html',
+    styleUrls: ['./admin-clubs.component.css']
 })
 export class AdminClubsComponent implements OnInit {
   private adminClubService = inject(AdminClubService);

@@ -1,14 +1,13 @@
 import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
-  selector: 'app-verify-email-pending',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
-  templateUrl: './verify-email-pending.component.html',
-  styles: [`
+    selector: 'app-verify-email-pending',
+    imports: [RouterModule],
+    templateUrl: './verify-email-pending.component.html',
+    styles: [`
     .verify-pending-container {
       min-height: 100vh;
       display: flex;

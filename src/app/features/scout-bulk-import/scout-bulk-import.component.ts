@@ -13,11 +13,10 @@ import { Subscription, interval } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-scout-bulk-import',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule],
-  templateUrl: './scout-bulk-import.component.html',
-  styleUrls: ['./scout-bulk-import.component.css']
+    selector: 'app-scout-bulk-import',
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule],
+    templateUrl: './scout-bulk-import.component.html',
+    styleUrls: ['./scout-bulk-import.component.css']
 })
 export class ScoutBulkImportComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);

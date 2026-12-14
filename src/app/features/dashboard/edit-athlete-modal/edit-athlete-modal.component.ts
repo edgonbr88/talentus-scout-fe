@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   AbstractControl,
   FormBuilder,
@@ -75,11 +75,10 @@ function otherLabelRequiresUrlValidator(group: AbstractControl): ValidationError
 }
 
 @Component({
-  selector: 'app-edit-athlete-modal',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './edit-athlete-modal.component.html',
-  styleUrls: ['./edit-athlete-modal.component.css']
+    selector: 'app-edit-athlete-modal',
+    imports: [ReactiveFormsModule],
+    templateUrl: './edit-athlete-modal.component.html',
+    styleUrls: ['./edit-athlete-modal.component.css']
 })
 export class EditAthleteModalComponent implements OnInit, OnChanges {
   private fb = inject(FormBuilder);

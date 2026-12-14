@@ -7,16 +7,15 @@ import {
   Output,
   ViewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 export type CaptureMode = 'idle' | 'camera-live' | 'captured' | 'file-uploaded';
 
 @Component({
-  selector: 'app-webcam-selfie-capture',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './webcam-selfie-capture.component.html',
-  styleUrls: ['./webcam-selfie-capture.component.css']
+    selector: 'app-webcam-selfie-capture',
+    imports: [],
+    templateUrl: './webcam-selfie-capture.component.html',
+    styleUrls: ['./webcam-selfie-capture.component.css']
 })
 export class WebcamSelfieCaptureComponent implements OnDestroy {
   @Input() label: string = 'Fotografía Selfie en Vivo';

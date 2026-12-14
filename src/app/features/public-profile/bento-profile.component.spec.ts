@@ -10,6 +10,8 @@ import { of } from 'rxjs';
 import { PublicAthleteResponse } from '../../core/models/athlete.model';
 
 import { ScoutDirectoryService } from '../../core/services/scout-directory.service';
+import { VideoUploadService } from '../../core/services/video-upload.service';
+import { PaymentInvitationService } from '../../core/services/payment-invitation.service';
 
 describe('BentoProfileComponent', () => {
   let component: BentoProfileComponent;
@@ -17,6 +19,8 @@ describe('BentoProfileComponent', () => {
   let athleteServiceSpy: jasmine.SpyObj<AthleteService>;
   let seoServiceSpy: jasmine.SpyObj<SeoService>;
   let scoutDirectoryServiceSpy: jasmine.SpyObj<ScoutDirectoryService>;
+  let videoUploadServiceSpy: jasmine.SpyObj<VideoUploadService>;
+  let paymentInvitationServiceSpy: jasmine.SpyObj<PaymentInvitationService>;
   let currentUserSignal: WritableSignal<any>;
   let authServiceSpy: any;
 
@@ -82,6 +86,15 @@ describe('BentoProfileComponent', () => {
       organizationName: 'Deportivo Miranda Sub-16'
     }));
     scoutDirectoryServiceSpy.getTechnicalAnalyses.and.returnValue(of([]));
+    videoUploadServiceSpy = jasmine.createSpyObj('VideoUploadService', ['downloadVideo']);
+    videoUploadServiceSpy.downloadVideo.and.returnValue(of({ status: 'DOWNLOADED', filename: 'video.mp4' }));
+    paymentInvitationServiceSpy = jasmine.createSpyObj('PaymentInvitationService', [
+      'getAvailableDiscountCodes',
+      'getLatestInvitation',
+      'sendPaymentInvitation'
+    ]);
+    paymentInvitationServiceSpy.getAvailableDiscountCodes.and.returnValue(of([]));
+    paymentInvitationServiceSpy.getLatestInvitation.and.returnValue(of(null));
     currentUserSignal = signal<any>(null);
     authServiceSpy = {
       isAuthenticated: jasmine.createSpy('isAuthenticated').and.returnValue(false),
@@ -96,6 +109,8 @@ describe('BentoProfileComponent', () => {
         { provide: AthleteService, useValue: athleteServiceSpy },
         { provide: SeoService, useValue: seoServiceSpy },
         { provide: ScoutDirectoryService, useValue: scoutDirectoryServiceSpy },
+        { provide: VideoUploadService, useValue: videoUploadServiceSpy },
+        { provide: PaymentInvitationService, useValue: paymentInvitationServiceSpy },
         { provide: AuthService, useValue: authServiceSpy },
         {
           provide: ActivatedRoute,

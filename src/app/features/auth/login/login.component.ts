@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -9,11 +9,10 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 import { environment } from '../../../../environments/environment';
 
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent],
-  templateUrl: './login.component.html',
-  styles: [`
+    selector: 'app-login',
+    imports: [ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent],
+    templateUrl: './login.component.html',
+    styles: [`
     .auth-wrapper {
       min-height: calc(100vh - 180px);
       display: flex;

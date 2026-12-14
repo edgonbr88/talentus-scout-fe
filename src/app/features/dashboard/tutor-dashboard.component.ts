@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule, DatePipe, DOCUMENT } from '@angular/common';
+import { Component, inject, OnInit, OnDestroy, DOCUMENT } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AthleteService } from '../../core/services/athlete.service';
@@ -18,11 +18,10 @@ import { EditAthleteModalComponent, EditAthleteSection } from './edit-athlete-mo
 import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 
 @Component({
-  selector: 'app-tutor-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, VideoUploaderComponent, RequestCertificationModalComponent, RegisterAthleteModalComponent, EditAthleteModalComponent, MediaUrlPipe],
-  templateUrl: './tutor-dashboard.component.html',
-  styles: [`
+    selector: 'app-tutor-dashboard',
+    imports: [CommonModule, RouterLink, FormsModule, VideoUploaderComponent, RequestCertificationModalComponent, RegisterAthleteModalComponent, EditAthleteModalComponent, MediaUrlPipe],
+    templateUrl: './tutor-dashboard.component.html',
+    styles: [`
     .dashboard-page {
       padding: 40px 20px 80px;
     }

@@ -17,11 +17,10 @@ import {
 } from '../../core/models/payment.model';
 
 @Component({
-  selector: 'app-checkout-page',
-  standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, RouterLink],
-  templateUrl: './checkout-page.component.html',
-  styleUrls: ['./checkout-page.component.css']
+    selector: 'app-checkout-page',
+    imports: [CommonModule, FormsModule, DecimalPipe, RouterLink],
+    templateUrl: './checkout-page.component.html',
+    styleUrls: ['./checkout-page.component.css']
 })
 export class CheckoutPageComponent implements OnInit {
   private paymentService = inject(PaymentService);

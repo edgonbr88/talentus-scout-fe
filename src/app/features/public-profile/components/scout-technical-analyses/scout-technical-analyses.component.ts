@@ -10,7 +10,7 @@ import {
   signal,
   untracked
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AbstractControl,
   FormArray,
@@ -27,11 +27,10 @@ import {
 } from '../../../../core/models/scout-technical-analysis.model';
 
 @Component({
-  selector: 'app-scout-technical-analyses',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './scout-technical-analyses.component.html',
-  styleUrls: ['./scout-technical-analyses.component.css']
+    selector: 'app-scout-technical-analyses',
+    imports: [ReactiveFormsModule],
+    templateUrl: './scout-technical-analyses.component.html',
+    styleUrls: ['./scout-technical-analyses.component.css']
 })
 export class ScoutTechnicalAnalysesComponent {
   private fb = inject(FormBuilder);
@@ -85,7 +84,7 @@ export class ScoutTechnicalAnalysesComponent {
       if (currentAthleteId && isPlatformBrowser(this.platformId)) {
         untracked(() => this.loadAnalyses(currentAthleteId));
       }
-    }, { allowSignalWrites: true });
+    });
   }
 
   get strengthsArray(): FormArray<FormGroup> {
