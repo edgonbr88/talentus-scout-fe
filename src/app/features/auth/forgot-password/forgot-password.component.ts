@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -7,7 +7,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 
 @Component({
     selector: 'app-forgot-password',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
+    imports: [ReactiveFormsModule, RouterLink, BrandLogoComponent],
     templateUrl: './forgot-password.component.html',
     styles: [`
     .auth-wrapper {

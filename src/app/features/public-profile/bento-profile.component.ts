@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal, computed, PLATFORM_ID } from '@angular/core';
-import { CommonModule, Location, isPlatformBrowser } from '@angular/common';
+import { Location, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AthleteService } from '../../core/services/athlete.service';
@@ -17,15 +17,14 @@ import { PaymentInvitationModalComponent } from '../../shared/components/payment
 @Component({
     selector: 'app-bento-profile',
     imports: [
-        CommonModule,
-        RouterModule,
-        ReactiveFormsModule,
-        VideoPlayerComponent,
-        MediaUrlPipe,
-        BrandLogoComponent,
-        ScoutTechnicalAnalysesComponent,
-        PaymentInvitationModalComponent
-    ],
+    RouterModule,
+    ReactiveFormsModule,
+    VideoPlayerComponent,
+    MediaUrlPipe,
+    BrandLogoComponent,
+    ScoutTechnicalAnalysesComponent,
+    PaymentInvitationModalComponent
+],
     templateUrl: './bento-profile.component.html',
     styleUrls: ['./bento-profile.component.css']
 })

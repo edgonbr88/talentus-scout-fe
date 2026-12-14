@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -8,7 +8,7 @@ import { AthleteTermsModalComponent } from './athlete-terms-modal/athlete-terms-
 
 @Component({
     selector: 'app-register-athlete',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent, AthleteTermsModalComponent],
+    imports: [ReactiveFormsModule, RouterLink, BrandLogoComponent, AthleteTermsModalComponent],
     templateUrl: './register-athlete.component.html',
     styleUrl: './register-athlete.component.css'
 })

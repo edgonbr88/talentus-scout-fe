@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   AbstractControl,
   FormBuilder,
@@ -76,7 +76,7 @@ function otherLabelRequiresUrlValidator(group: AbstractControl): ValidationError
 
 @Component({
     selector: 'app-edit-athlete-modal',
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [ReactiveFormsModule],
     templateUrl: './edit-athlete-modal.component.html',
     styleUrls: ['./edit-athlete-modal.component.css']
 })

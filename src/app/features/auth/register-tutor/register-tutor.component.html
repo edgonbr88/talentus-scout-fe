@@ -25,7 +25,7 @@
         class="btn-social"
         (click)="registerWithGoogle()"
         [disabled]="isLoading"
-      >
+        >
         <svg class="social-icon" viewBox="0 0 24 24" width="20" height="20">
           <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
           <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
@@ -40,7 +40,7 @@
         class="btn-social"
         (click)="registerWithMicrosoft()"
         [disabled]="isLoading"
-      >
+        >
         <svg class="social-icon" viewBox="0 0 23 23" width="19" height="19">
           <rect x="1" y="1" width="10" height="10" fill="#f25022"/>
           <rect x="12" y="1" width="10" height="10" fill="#7fba00"/>
@@ -67,7 +67,7 @@
           [class.is-invalid]="isFieldInvalid('fullName')"
           placeholder="Ej: Carlos Eduardo Mendoza"
           autocomplete="name"
-        />
+          />
         @if (isFieldInvalid('fullName')) {
           <div class="form-error">
             <span>El nombre completo es obligatorio</span>
@@ -86,7 +86,7 @@
           [class.is-invalid]="isFieldInvalid('email')"
           placeholder="carlos.mendoza@correo.com"
           autocomplete="email"
-        />
+          />
         @if (isFieldInvalid('email')) {
           <div class="form-error">
             <span>Ingresa un correo electrónico válido</span>
@@ -105,7 +105,7 @@
           [class.is-invalid]="isFieldInvalid('phoneNumber')"
           placeholder="+584121234567"
           autocomplete="tel"
-        />
+          />
         <span class="form-hint">Debe incluir código de país (ej: +58 para Venezuela, seguido del código de área y número).</span>
         @if (isFieldInvalid('phoneNumber')) {
           <div class="form-error">
@@ -117,7 +117,7 @@
       <!-- Ubicación y Domicilio del Tutor -->
       <div class="document-section">
         <div class="section-badge">UBICACIÓN Y DOMICILIO DEL REPRESENTANTE</div>
-        
+
         <div class="form-row-2">
           <div class="form-group">
             <label for="country" class="form-label">País de residencia</label>
@@ -126,7 +126,7 @@
               formControlName="country"
               class="form-control select-control"
               [class.is-invalid]="isFieldInvalid('country')"
-            >
+              >
               @for (c of authorizedCountries; track c) {
                 <option [value]="c">{{ c }}</option>
               }
@@ -147,7 +147,7 @@
               class="form-control"
               [class.is-invalid]="isFieldInvalid('state')"
               placeholder="Ej: Miranda / Antioquia / Santiago"
-            />
+              />
             @if (isFieldInvalid('state')) {
               <div class="form-error">
                 <span>El estado o provincia es obligatorio</span>
@@ -165,7 +165,7 @@
             class="form-control"
             [class.is-invalid]="isFieldInvalid('address')"
             placeholder="Ej: Av. Principal, Urb. Los Rosales, Casa N° 14"
-          />
+            />
           @if (isFieldInvalid('address')) {
             <div class="form-error">
               <span>La dirección no puede exceder los 255 caracteres</span>
@@ -177,7 +177,7 @@
       <!-- Documento de Identidad del Tutor -->
       <div class="document-section">
         <div class="section-badge">DOCUMENTO DE IDENTIDAD Y REPRESENTACIÓN LEGAL</div>
-        
+
         <!-- Calidad de Representación / Parentesco -->
         <div class="form-group relationship-group">
           <label class="form-label">Calidad de Representación Legal <span class="required">*</span></label>
@@ -210,7 +210,7 @@
               formControlName="idDocumentType"
               class="form-control select-control"
               [class.is-invalid]="isFieldInvalid('idDocumentType')"
-            >
+              >
               <option value="CEDULA">Cédula de Identidad</option>
               <option value="DNI">DNI (Documento Nacional)</option>
               <option value="PASAPORTE">Pasaporte</option>
@@ -226,7 +226,7 @@
               class="form-control"
               [class.is-invalid]="isFieldInvalid('idDocumentNumber')"
               placeholder="Ej: V-18456789"
-            />
+              />
             @if (isFieldInvalid('idDocumentNumber')) {
               <div class="form-error">
                 <span>El número de documento es obligatorio</span>
@@ -238,42 +238,46 @@
         <!-- Carga de Archivo Físico del Documento -->
         <div class="form-group file-upload-group">
           <label class="form-label">Comprobante físico de identidad (Foto o PDF) <span class="required">*</span></label>
-          
-          <div 
-            class="file-dropzone" 
+
+          <div
+            class="file-dropzone"
             [class.has-file]="!!selectedFile"
             [class.is-invalid]="fileError"
             (click)="fileInput.click()"
-          >
+            >
             <input
               #fileInput
               type="file"
               accept=".jpg,.jpeg,.png,.pdf"
               (change)="onFileSelected($event)"
               style="display: none"
-            />
+              />
 
-            <div *ngIf="!selectedFile" class="dropzone-empty">
-              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-              <span class="dropzone-text">Haz clic para adjuntar tu documento de identidad</span>
-              <span class="dropzone-hint">Formatos: JPG, PNG o PDF (Máximo 5MB)</span>
-            </div>
-
-            <div *ngIf="selectedFile" class="dropzone-file">
-              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              <div class="file-info">
-                <span class="file-name">{{ selectedFile.name }}</span>
-                <span class="file-size">{{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB</span>
+            @if (!selectedFile) {
+              <div class="dropzone-empty">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span class="dropzone-text">Haz clic para adjuntar tu documento de identidad</span>
+                <span class="dropzone-hint">Formatos: JPG, PNG o PDF (Máximo 5MB)</span>
               </div>
-              <button type="button" class="btn-remove-file" (click)="removeFile($event)">✕</button>
-            </div>
+            }
+
+            @if (selectedFile) {
+              <div class="dropzone-file">
+                <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <div class="file-info">
+                  <span class="file-name">{{ selectedFile.name }}</span>
+                  <span class="file-size">{{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB</span>
+                </div>
+                <button type="button" class="btn-remove-file" (click)="removeFile($event)">✕</button>
+              </div>
+            }
           </div>
 
           @if (fileError) {
@@ -284,62 +288,64 @@
         </div>
 
         <!-- Documento de Poder / Tutela Notariada (Condicional) -->
-        <div *ngIf="isLegalRepresentative" class="form-group file-upload-group representation-upload-box">
-          <label class="form-label">
-            Poder de Representación o Sentencia de Tutela Notariada
-            <span class="required">*</span>
-          </label>
-          <p class="representation-desc">
-            Adjunta el poder especial notariado o resolución judicial de tutela que autoriza la representación legal del menor.
-          </p>
-
-          <div 
-            class="file-dropzone" 
-            [class.has-file]="!!selectedRepresentationFile"
-            [class.is-invalid]="representationFileError"
-            (click)="repFileInput.click()"
-            (dragover)="onRepresentationDragOver($event)"
-            (dragleave)="onRepresentationDragLeave($event)"
-            (drop)="onRepresentationDrop($event)"
-          >
-            <input
-              #repFileInput
-              type="file"
-              accept=".jpg,.jpeg,.png,.pdf"
-              (change)="onRepresentationSelected($event)"
-              style="display: none"
-            />
-
-            <div *ngIf="!selectedRepresentationFile" class="dropzone-empty">
-              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="12" y1="18" x2="12" y2="12" />
-                <line x1="9" y1="15" x2="15" y2="15" />
-              </svg>
-              <span class="dropzone-text">Haz clic o arrastra tu poder notariado aquí</span>
-              <span class="dropzone-hint">Formatos: PDF, JPG o PNG (Máximo 10MB)</span>
+        @if (isLegalRepresentative) {
+          <div class="form-group file-upload-group representation-upload-box">
+            <label class="form-label">
+              Poder de Representación o Sentencia de Tutela Notariada
+              <span class="required">*</span>
+            </label>
+            <p class="representation-desc">
+              Adjunta el poder especial notariado o resolución judicial de tutela que autoriza la representación legal del menor.
+            </p>
+            <div
+              class="file-dropzone"
+              [class.has-file]="!!selectedRepresentationFile"
+              [class.is-invalid]="representationFileError"
+              (click)="repFileInput.click()"
+              (dragover)="onRepresentationDragOver($event)"
+              (dragleave)="onRepresentationDragLeave($event)"
+              (drop)="onRepresentationDrop($event)"
+              >
+              <input
+                #repFileInput
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf"
+                (change)="onRepresentationSelected($event)"
+                style="display: none"
+                />
+              @if (!selectedRepresentationFile) {
+                <div class="dropzone-empty">
+                  <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <line x1="9" y1="15" x2="15" y2="15" />
+                  </svg>
+                  <span class="dropzone-text">Haz clic o arrastra tu poder notariado aquí</span>
+                  <span class="dropzone-hint">Formatos: PDF, JPG o PNG (Máximo 10MB)</span>
+                </div>
+              }
+              @if (selectedRepresentationFile) {
+                <div class="dropzone-file">
+                  <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  <div class="file-info">
+                    <span class="file-name">{{ selectedRepresentationFile.name }}</span>
+                    <span class="file-size">{{ (selectedRepresentationFile.size / 1024 / 1024).toFixed(2) }} MB</span>
+                  </div>
+                  <button type="button" class="btn-remove-file" (click)="removeRepresentationFile($event)">✕</button>
+                </div>
+              }
             </div>
-
-            <div *ngIf="selectedRepresentationFile" class="dropzone-file">
-              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              <div class="file-info">
-                <span class="file-name">{{ selectedRepresentationFile.name }}</span>
-                <span class="file-size">{{ (selectedRepresentationFile.size / 1024 / 1024).toFixed(2) }} MB</span>
+            @if (representationFileError) {
+              <div class="form-error">
+                <span>{{ representationFileError }}</span>
               </div>
-              <button type="button" class="btn-remove-file" (click)="removeRepresentationFile($event)">✕</button>
-            </div>
+            }
           </div>
-
-          @if (representationFileError) {
-            <div class="form-error">
-              <span>{{ representationFileError }}</span>
-            </div>
-          }
-        </div>
+        }
 
         <!-- Selfie en Vivo del Tutor -->
         <div class="form-group file-upload-group">
@@ -369,7 +375,7 @@
           [class.is-invalid]="isFieldInvalid('password')"
           placeholder="••••••••"
           autocomplete="new-password"
-        />
+          />
         @if (isFieldInvalid('password')) {
           <div class="form-error">
             <span>La contraseña debe contener al menos 8 caracteres</span>
@@ -384,7 +390,7 @@
           <span class="consent-title">Marco de Protección Integral del Menor y Consentimiento Legal</span>
         </div>
         <p class="consent-text">
-          Conforme a las normativas de salvaguarda y protección integral de menores en el deporte y la legislación aplicable en su país, 
+          Conforme a las normativas de salvaguarda y protección integral de menores en el deporte y la legislación aplicable en su país,
           ninguna plataforma deportiva puede registrar datos de menores sin la debida autorización de su representante legal con patria potestad.
         </p>
         <label class="consent-checkbox-label">
@@ -392,9 +398,9 @@
             type="checkbox"
             formControlName="acceptLopnnaTerms"
             class="consent-checkbox"
-          />
+            />
           <span class="checkbox-text">
-            Declaro bajo fe de juramento que soy el padre, madre o tutor legal con patria potestad del menor, 
+            Declaro bajo fe de juramento que soy el padre, madre o tutor legal con patria potestad del menor,
             y autorizo expresamente la gestión y publicación de su cédula deportiva en Talentus Scout.
           </span>
         </label>
@@ -409,7 +415,7 @@
         type="submit"
         class="btn btn-primary btn-block"
         [disabled]="registerForm.invalid || !selectedFile || !selectedSelfieFile || (isLegalRepresentative && !selectedRepresentationFile) || isLoading"
-      >
+        >
         @if (isLoading) {
           <span>Enviando registro y verificando...</span>
         } @else {

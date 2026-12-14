@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -11,7 +11,7 @@ import { ScoutTermsModalComponent } from './scout-terms-modal/scout-terms-modal.
 
 @Component({
     selector: 'app-register-scout',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent, WebcamSelfieCaptureComponent, ScoutTermsModalComponent],
+    imports: [ReactiveFormsModule, RouterLink, BrandLogoComponent, WebcamSelfieCaptureComponent, ScoutTermsModalComponent],
     templateUrl: './register-scout.component.html',
     styleUrl: './register-scout.component.css'
 })

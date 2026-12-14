@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -11,7 +11,7 @@ import { environment } from '../../../../environments/environment';
 
 @Component({
     selector: 'app-register-tutor',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent, WebcamSelfieCaptureComponent],
+    imports: [ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent, WebcamSelfieCaptureComponent],
     templateUrl: './register-tutor.component.html',
     styles: [`
     .auth-wrapper {

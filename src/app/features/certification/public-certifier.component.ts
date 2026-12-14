@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CertificationService } from '../../core/services/certification.service';
@@ -8,7 +8,7 @@ import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-log
 
 @Component({
     selector: 'app-public-certifier',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
+    imports: [ReactiveFormsModule, RouterLink, BrandLogoComponent],
     templateUrl: './public-certifier.component.html',
     styles: [`
     .certifier-container {

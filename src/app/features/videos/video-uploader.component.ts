@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, inject, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { Subscription } from 'rxjs';
@@ -16,7 +16,7 @@ const ALLOWED_EXTENSIONS = ['.mp4', '.mov'];
 
 @Component({
     selector: 'app-video-uploader',
-    imports: [CommonModule, FormsModule],
+    imports: [FormsModule],
     templateUrl: './video-uploader.component.html',
     styles: [`
     .video-uploader-card {

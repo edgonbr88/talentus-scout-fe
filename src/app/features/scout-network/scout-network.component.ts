@@ -1,5 +1,5 @@
 import { Component, DestroyRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +18,7 @@ import {
 
 @Component({
     selector: 'app-scout-network',
-    imports: [CommonModule, FormsModule, RouterLink, MediaUrlPipe],
+    imports: [FormsModule, RouterLink, MediaUrlPipe],
     templateUrl: './scout-network.component.html',
     styleUrls: ['./scout-network.component.css']
 })

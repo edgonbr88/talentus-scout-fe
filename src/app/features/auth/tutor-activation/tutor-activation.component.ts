@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild, inject, signal, DOCUMENT } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   AbstractControl,
   FormBuilder,
@@ -15,7 +15,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 
 @Component({
     selector: 'app-tutor-activation',
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
+    imports: [FormsModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
     templateUrl: './tutor-activation.component.html',
     styleUrl: './tutor-activation.component.css'
 })

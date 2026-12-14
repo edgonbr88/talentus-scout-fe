@@ -213,7 +213,7 @@
               rel="noopener noreferrer"
               class="btn btn-outline-instagram"
               aria-label="Abrir perfil de Instagram de Talentus Scout en una nueva pestaña"
-            >
+              >
               <span>Seguir en Instagram</span>
               <span class="action-icon" aria-hidden="true">↗</span>
             </a>
@@ -251,7 +251,7 @@
               [href]="'mailto:' + officialEmail"
               class="btn btn-primary btn-sm"
               aria-label="Enviar correo a contacto@talentusscout.com"
-            >
+              >
               <span>Escribir Correo</span>
               <span class="action-icon" aria-hidden="true">✉</span>
             </a>
@@ -262,9 +262,13 @@
               class="btn btn-secondary btn-sm btn-copy-email"
               [class.copied]="emailCopied()"
               [attr.aria-label]="emailCopied() ? 'Correo copiado al portapapeles' : 'Copiar dirección de correo al portapapeles'"
-            >
-              <span *ngIf="!emailCopied()">📋 Copiar</span>
-              <span *ngIf="emailCopied()">✓ ¡Copiado!</span>
+              >
+              @if (!emailCopied()) {
+                <span>📋 Copiar</span>
+              }
+              @if (emailCopied()) {
+                <span>✓ ¡Copiado!</span>
+              }
             </button>
           </div>
         </article>

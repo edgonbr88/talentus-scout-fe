@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CertificationService } from '../../core/services/certification.service';
 import { BadgeType } from '../../core/models/athlete.model';
 
 @Component({
     selector: 'app-request-certification-modal',
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [ReactiveFormsModule],
     templateUrl: './request-certification-modal.component.html',
     styles: [`
     .modal-backdrop {

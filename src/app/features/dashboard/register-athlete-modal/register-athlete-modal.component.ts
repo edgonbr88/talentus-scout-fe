@@ -1,12 +1,12 @@
 import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AthleteService } from '../../../core/services/athlete.service';
 import { AthleteSummary, ClubDto, CreateAthleteRequest } from '../../../core/models/athlete.model';
 
 @Component({
     selector: 'app-register-athlete-modal',
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [ReactiveFormsModule],
     templateUrl: './register-athlete-modal.component.html',
     styles: [`
     .modal-backdrop {

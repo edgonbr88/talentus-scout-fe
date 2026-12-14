@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -9,7 +9,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 
 @Component({
     selector: 'app-complete-profile',
-    imports: [CommonModule, ReactiveFormsModule, BrandLogoComponent],
+    imports: [ReactiveFormsModule, BrandLogoComponent],
     templateUrl: './complete-profile.component.html',
     styles: [`
     .auth-wrapper {

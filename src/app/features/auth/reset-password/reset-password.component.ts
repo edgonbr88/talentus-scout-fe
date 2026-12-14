@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -7,7 +7,7 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 
 @Component({
     selector: 'app-reset-password',
-    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
+    imports: [ReactiveFormsModule, RouterLink, BrandLogoComponent],
     templateUrl: './reset-password.component.html',
     styles: [`
     .auth-wrapper {

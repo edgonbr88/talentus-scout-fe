@@ -1,11 +1,11 @@
 import { Component, inject, signal, OnInit, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
     selector: 'app-verify-email',
-    imports: [CommonModule, RouterModule],
+    imports: [RouterModule],
     templateUrl: './verify-email.component.html',
     styles: [`
     .verify-page-container {

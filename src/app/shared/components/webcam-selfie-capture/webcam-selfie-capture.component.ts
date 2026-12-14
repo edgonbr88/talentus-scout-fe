@@ -7,13 +7,13 @@ import {
   Output,
   ViewChild
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 
 export type CaptureMode = 'idle' | 'camera-live' | 'captured' | 'file-uploaded';
 
 @Component({
     selector: 'app-webcam-selfie-capture',
-    imports: [CommonModule],
+    imports: [],
     templateUrl: './webcam-selfie-capture.component.html',
     styleUrls: ['./webcam-selfie-capture.component.css']
 })

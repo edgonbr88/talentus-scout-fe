@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { RouterModule } from '@angular/router';
 
 export type BrandLogoVariant = 'isotipo' | 'logotipo' | 'imagotipo';
@@ -7,7 +7,7 @@ export type BrandLogoTheme = 'color' | 'negativo' | 'positivo' | 'dark';
 
 @Component({
     selector: 'app-brand-logo',
-    imports: [CommonModule, RouterModule],
+    imports: [RouterModule],
     templateUrl: './brand-logo.component.html',
     styleUrls: ['./brand-logo.component.css']
 })

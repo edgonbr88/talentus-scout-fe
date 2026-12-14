@@ -10,7 +10,7 @@ import {
   signal,
   untracked
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AbstractControl,
   FormArray,
@@ -28,7 +28,7 @@ import {
 
 @Component({
     selector: 'app-scout-technical-analyses',
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [ReactiveFormsModule],
     templateUrl: './scout-technical-analyses.component.html',
     styleUrls: ['./scout-technical-analyses.component.css']
 })
