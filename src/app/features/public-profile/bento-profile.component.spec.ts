@@ -66,10 +66,28 @@ describe('BentoProfileComponent', () => {
   };
 
   beforeEach(async () => {
-    athleteServiceSpy = jasmine.createSpyObj('AthleteService', ['getPublicAthleteBySlug', 'downloadAthleteCvPdf']);
+    athleteServiceSpy = jasmine.createSpyObj('AthleteService', [
+      'getPublicAthleteBySlug',
+      'downloadAthleteCvPdf',
+      'getAthleteYouTubeMedia'
+    ]);
+    athleteServiceSpy.getAthleteYouTubeMedia.and.returnValue(of({
+      mode: 'SINGLE_VIDEO',
+      sourceTitle: 'Gabriel Pérez 10',
+      videos: [
+        {
+          videoId: 'dQw4w9WgXcQ',
+          title: 'Highlights Oficiales',
+          embeddable: true
+        }
+      ],
+      nextPageToken: null,
+      hasMore: false
+    }));
     seoServiceSpy = jasmine.createSpyObj('SeoService', ['setAthleteProfileMeta']);
     scoutDirectoryServiceSpy = jasmine.createSpyObj('ScoutDirectoryService', [
       'logAthleteView',
+      'logYouTubeVideoPlay',
       'contactAthleteTutor',
       'createAthleteAchievement',
       'getTechnicalAnalyses',
@@ -78,6 +96,7 @@ describe('BentoProfileComponent', () => {
       'deleteTechnicalAnalysis'
     ]);
     scoutDirectoryServiceSpy.logAthleteView.and.returnValue(of(null as any));
+    scoutDirectoryServiceSpy.logYouTubeVideoPlay.and.returnValue(of(undefined));
     scoutDirectoryServiceSpy.contactAthleteTutor.and.returnValue(of({ whatsappUrl: 'https://wa.me/test' } as any));
     scoutDirectoryServiceSpy.createAthleteAchievement.and.returnValue(of({
       type: 'SPORT_ACHIEVEMENT',
@@ -328,13 +347,13 @@ describe('BentoProfileComponent', () => {
     expect(compiled.querySelector('.card-social-links')).toBeNull();
   });
 
-  it('should render social links Bento card with safe https links for approved scout and admin', () => {
+  it('should render social links Bento card with in-app YouTube button for approved scout, admin and owner preview', () => {
     component.athlete.set({
       ...mockAthlete,
       socialLinks: {
         instagramUrl: 'https://instagram.com/gabriel10',
         tiktokUrl: 'https://www.tiktok.com/@gabriel10',
-        youtubeUrl: 'https://youtu.be/xyz123',
+        youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ',
         otherPlatformUrl: 'https://www.hudl.com/profile/10',
         otherPlatformLabel: 'Hudl'
       }
@@ -353,14 +372,57 @@ describe('BentoProfileComponent', () => {
     const socialCard = compiled.querySelector('.card-social-links');
     expect(socialCard).toBeTruthy();
     const links = Array.from(socialCard!.querySelectorAll('a.social-link-tile')) as HTMLAnchorElement[];
-    expect(links.length).toBe(4);
+    expect(links.length).toBe(3);
     expect(links[0].getAttribute('href')).toBe('https://instagram.com/gabriel10');
     expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
     expect(links[0].getAttribute('target')).toBe('_blank');
+    expect(socialCard!.querySelector('a[href*="youtu"]')).toBeNull();
     expect(socialCard!.textContent).toContain('Hudl');
+
+    // YouTube renders as an in-app button and logs telemetry for approved scout
+    const ytButton = socialCard!.querySelector('button.tile-youtube-btn') as HTMLButtonElement;
+    expect(ytButton).toBeTruthy();
+    ytButton.click();
+    fixture.detectChanges();
+    expect(component.showYouTubeModal()).toBeTrue();
+    expect(athleteServiceSpy.getAthleteYouTubeMedia).toHaveBeenCalledWith('test-uuid-001');
+    expect(scoutDirectoryServiceSpy.logYouTubeVideoPlay).toHaveBeenCalledWith('test-uuid-001');
+
+    component.closeYouTubeModal();
+    scoutDirectoryServiceSpy.logYouTubeVideoPlay.calls.reset();
+
+    // Owner preview (TUTOR owner with ownerPreview: true) sees social card & opens modal WITHOUT logging scout telemetry
+    component.athlete.set({
+      ...component.athlete()!,
+      ownerPreview: true
+    });
+    currentUserSignal.set({
+      id: 'tutor-owner',
+      email: 'owner@talentus.app',
+      fullName: 'Tutor Propietario',
+      role: 'TUTOR'
+    });
+    fixture.detectChanges();
+
+    const ownerCard = compiled.querySelector('.card-social-links');
+    expect(ownerCard).toBeTruthy();
+    expect(ownerCard!.textContent).toContain('Vista Previa Titular');
+    (ownerCard!.querySelector('button.tile-youtube-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.showYouTubeModal()).toBeTrue();
+    expect(scoutDirectoryServiceSpy.logYouTubeVideoPlay).not.toHaveBeenCalled();
+
+    component.closeYouTubeModal();
 
     // Empty socialLinks -> hidden even for approved scout
     component.athlete.set({ ...mockAthlete, socialLinks: null });
+    currentUserSignal.set({
+      id: 'scout-1',
+      email: 'scout@club.com',
+      fullName: 'Scout Aprobado',
+      role: 'SCOUT',
+      scoutVerificationStatus: 'APPROVED'
+    });
     fixture.detectChanges();
     expect(compiled.querySelector('.card-social-links')).toBeNull();
   });

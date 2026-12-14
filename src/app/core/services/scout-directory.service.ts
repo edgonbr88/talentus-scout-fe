@@ -82,6 +82,10 @@ export class ScoutDirectoryService {
     return this.http.post<void>(`/api/v1/scouts/log-view?athleteId=${athleteId}`, {});
   }
 
+  logYouTubeVideoPlay(athleteId: string): Observable<void> {
+    return this.http.post<void>(`/api/v1/scouts/athletes/${athleteId}/youtube-play`, {});
+  }
+
   createAthleteAchievement(
     athleteId: string,
     payload: CreateAthleteAchievementRequest

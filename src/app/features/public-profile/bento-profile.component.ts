@@ -13,6 +13,7 @@ import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-logo.component';
 import { ScoutTechnicalAnalysesComponent } from './components/scout-technical-analyses/scout-technical-analyses.component';
 import { PaymentInvitationModalComponent } from '../../shared/components/payment-invitation-modal/payment-invitation-modal.component';
+import { YouTubeViewerModalComponent } from '../../shared/components/youtube-viewer-modal/youtube-viewer-modal.component';
 
 @Component({
     selector: 'app-bento-profile',
@@ -23,7 +24,8 @@ import { PaymentInvitationModalComponent } from '../../shared/components/payment
     MediaUrlPipe,
     BrandLogoComponent,
     ScoutTechnicalAnalysesComponent,
-    PaymentInvitationModalComponent
+    PaymentInvitationModalComponent,
+    YouTubeViewerModalComponent
 ],
     templateUrl: './bento-profile.component.html',
     styleUrls: ['./bento-profile.component.css']
@@ -54,6 +56,7 @@ export class BentoProfileComponent implements OnInit {
   public showAuthPrompt = signal<boolean>(false);
   public showAchievementModal = signal<boolean>(false);
   public showPaymentInviteModal = signal<boolean>(false);
+  public showYouTubeModal = signal<boolean>(false);
   public isSavingAchievement = signal<boolean>(false);
   public achievementError = signal<string | null>(null);
   public achievementSuccess = signal<string | null>(null);
@@ -79,6 +82,22 @@ export class BentoProfileComponent implements OnInit {
 
   public isAdmin = computed(() => this.authService.currentUser()?.role === 'ADMIN');
 
+  public isApprovedScoutRole = computed(() => {
+    const user = this.authService.currentUser();
+    return Boolean(user && user.role === 'SCOUT' && user.scoutVerificationStatus === 'APPROVED');
+  });
+
+  public isOwnerPreview = computed(() => {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+    const user = this.authService.currentUser();
+    if (!user || (user.role !== 'TUTOR' && user.role !== 'ATHLETE')) {
+      return false;
+    }
+    return Boolean(this.athlete()?.ownerPreview);
+  });
+
   public canViewTechnicalAnalyses = computed(() => {
     if (!isPlatformBrowser(this.platformId)) {
       return false;
@@ -90,7 +109,10 @@ export class BentoProfileComponent implements OnInit {
   });
 
   public canViewSocialLinks = computed(() => {
-    if (!this.canViewTechnicalAnalyses()) {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+    if (!this.canViewTechnicalAnalyses() && !this.isOwnerPreview()) {
       return false;
     }
     const links = this.athlete()?.socialLinks;
@@ -371,5 +393,26 @@ export class BentoProfileComponent implements OnInit {
 
   closeAuthPrompt(): void {
     this.showAuthPrompt.set(false);
+  }
+
+  openYouTubeModal(): void {
+    if (!this.canViewSocialLinks() || !this.isSafeExternalUrl(this.athlete()?.socialLinks?.youtubeUrl)) {
+      return;
+    }
+    this.showYouTubeModal.set(true);
+  }
+
+  closeYouTubeModal(): void {
+    this.showYouTubeModal.set(false);
+  }
+
+  onYouTubeVideoPlayed(): void {
+    const athleteId = this.athlete()?.id;
+    if (!athleteId || !this.isApprovedScoutRole()) {
+      return;
+    }
+    this.scoutDirectoryService.logYouTubeVideoPlay(athleteId).subscribe({
+      error: () => {}
+    });
   }
 }

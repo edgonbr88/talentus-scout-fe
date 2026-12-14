@@ -880,6 +880,41 @@
   color: #F8FAFC;
 }
 
+.tile-youtube-btn {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tile-youtube-btn:focus-visible {
+  outline: 2px solid #10B981;
+  outline-offset: 2px;
+}
+
+.social-tile-play {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #F87171;
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.tile-youtube-btn:hover .social-tile-play {
+  background: #EF4444;
+  border-color: #EF4444;
+  color: #0A0F1D;
+}
+
 /* BARRA FLOTANTE MÓVIL (WHATSAPP SHARE DOCK) */
 .floating-share-dock {
   position: fixed;

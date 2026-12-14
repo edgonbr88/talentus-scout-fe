@@ -1,0 +1,208 @@
+@if (open) {
+  <div class="yt-modal-backdrop" (click)="close()">
+    <div
+      class="yt-modal-card"
+      [class.yt-modal-wide]="isListMode()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="yt-viewer-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Cabecera fija -->
+      <header class="yt-modal-header">
+        <div class="yt-header-identity">
+          <span class="yt-brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.56 31.56 0 0 0 0 12a31.56 31.56 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.56 31.56 0 0 0 24 12a31.56 31.56 0 0 0-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/>
+            </svg>
+          </span>
+          <div class="yt-header-titles">
+            <div class="yt-header-top-row">
+              <h3 id="yt-viewer-modal-title" class="yt-modal-title">
+                Material audiovisual de {{ athleteName }}
+              </h3>
+              @if (!isLoading() && !errorMessage()) {
+                <span class="yt-mode-pill">{{ modeLabel() }}</span>
+              }
+            </div>
+            @if (sourceTitle()) {
+              <p class="yt-modal-subtitle">{{ sourceTitle() }}</p>
+            } @else {
+              <p class="yt-modal-subtitle">Visor integrado con privacidad reforzada</p>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="yt-btn-close"
+          (click)="close()"
+          aria-label="Cerrar visor de videos"
+        >
+          ✕
+        </button>
+      </header>
+
+      <!-- Cuerpo con scroll interno -->
+      <div class="yt-modal-body">
+        @if (isLoading()) {
+          <div class="yt-skeleton-layout" aria-busy="true" aria-live="polite">
+            <div class="yt-skeleton-stage">
+              <div class="yt-skeleton-frame"></div>
+              <div class="yt-skeleton-line yt-skeleton-line-lg"></div>
+              <div class="yt-skeleton-line yt-skeleton-line-sm"></div>
+            </div>
+          </div>
+        } @else if (errorMessage(); as err) {
+          <div class="yt-state-box yt-error-state" role="alert">
+            <div class="yt-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <h4 class="yt-state-heading">No pudimos abrir el material de YouTube</h4>
+            <p class="yt-state-copy">{{ err }}</p>
+            <button type="button" class="yt-btn-retry" (click)="loadInitialMedia()">
+              Reintentar carga
+            </button>
+          </div>
+        } @else if (videos().length === 0) {
+          <div class="yt-state-box">
+            <div class="yt-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+            </div>
+            <h4 class="yt-state-heading">Sin videos públicos disponibles</h4>
+            <p class="yt-state-copy">
+              El canal o lista enlazada aún no tiene videos públicos habilitados para visualizar.
+            </p>
+          </div>
+        } @else {
+          <div class="yt-screening-grid" [class.yt-grid-with-queue]="isListMode()">
+            <!-- Escenario Principal 16:9 -->
+            <section class="yt-player-column" aria-label="Reproductor principal">
+              @if (activeVideo(); as active) {
+                <div class="yt-stage-frame">
+                  @if (active.embeddable && activeSafeEmbedUrl(); as safeUrl) {
+                    <iframe
+                      class="yt-embed-iframe"
+                      [src]="safeUrl"
+                      [title]="active.title"
+                      loading="lazy"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen
+                    ></iframe>
+                  } @else {
+                    <div class="yt-embed-blocked" role="status">
+                      <div class="yt-blocked-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                      </div>
+                      <h4 class="yt-blocked-title">Reproducción integrada deshabilitada por el autor</h4>
+                      <p class="yt-blocked-desc">
+                        El propietario de este video desactivó en su configuración de YouTube la opción de reproducirlo dentro de plataformas externas.
+                        @if (videos().length > 1) {
+                          Selecciona otro partido o jugada disponible en la lista lateral.
+                        }
+                      </p>
+                    </div>
+                  }
+                </div>
+
+                <div class="yt-active-meta">
+                  <h4 class="yt-active-title">{{ active.title }}</h4>
+                  <div class="yt-active-facts">
+                    @if (formatDuration(active.durationSeconds); as dur) {
+                      <span class="yt-fact-chip">Duración: {{ dur }}</span>
+                    }
+                    @if (active.publishedAt) {
+                      <span class="yt-fact-chip">Publicado: {{ active.publishedAt | date:'mediumDate' }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </section>
+
+            <!-- Cola de Videos (Modo Canal o Playlist) -->
+            @if (isListMode()) {
+              <aside class="yt-queue-column" aria-label="Videos disponibles">
+                <div class="yt-queue-header">
+                  <span class="yt-queue-title">Videos disponibles</span>
+                  <span class="yt-queue-count">{{ videos().length }}</span>
+                </div>
+
+                <div class="yt-queue-list">
+                  @for (vid of videos(); track vid.videoId) {
+                    <button
+                      type="button"
+                      class="yt-queue-item"
+                      [class.is-active]="activeVideo()?.videoId === vid.videoId"
+                      [class.is-non-embeddable]="!vid.embeddable"
+                      (click)="selectVideo(vid)"
+                    >
+                      <div class="yt-thumb-box">
+                        @if (vid.thumbnailUrl) {
+                          <img [src]="vid.thumbnailUrl" [alt]="vid.title" class="yt-thumb-img" loading="lazy" />
+                        } @else {
+                          <div class="yt-thumb-fallback" aria-hidden="true">▶</div>
+                        }
+                        @if (formatDuration(vid.durationSeconds); as dur) {
+                          <span class="yt-thumb-duration">{{ dur }}</span>
+                        }
+                      </div>
+
+                      <div class="yt-queue-item-body">
+                        <span class="yt-queue-item-title">{{ vid.title }}</span>
+                        <div class="yt-queue-item-meta">
+                          @if (activeVideo()?.videoId === vid.videoId) {
+                            <span class="yt-playing-badge">● Reproduciendo</span>
+                          } @else if (!vid.embeddable) {
+                            <span class="yt-restricted-badge">Inserción bloqueada</span>
+                          } @else if (vid.publishedAt) {
+                            <span class="yt-queue-date">{{ vid.publishedAt | date:'mediumDate' }}</span>
+                          }
+                        </div>
+                      </div>
+                    </button>
+                  }
+                </div>
+
+                @if (loadMoreError(); as moreErr) {
+                  <div class="yt-more-error" role="alert">{{ moreErr }}</div>
+                }
+
+                @if (hasMore()) {
+                  <button
+                    type="button"
+                    class="yt-btn-load-more"
+                    [disabled]="isLoadingMore()"
+                    (click)="loadMoreVideos()"
+                  >
+                    {{ isLoadingMore() ? 'Cargando videos...' : 'Cargar más videos' }}
+                  </button>
+                }
+              </aside>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Pie fijo -->
+      <footer class="yt-modal-footer">
+        <span class="yt-privacy-note">
+          Reproducción privada en Talentus Scout (youtube-nocookie) · Cumplimiento LOPNNA Art. 65
+        </span>
+        <button type="button" class="yt-btn-footer-close" (click)="close()">
+          Cerrar visor
+        </button>
+      </footer>
+    </div>
+  </div>
+}
