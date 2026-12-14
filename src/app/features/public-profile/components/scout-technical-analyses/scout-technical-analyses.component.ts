@@ -84,7 +84,7 @@ export class ScoutTechnicalAnalysesComponent {
       if (currentAthleteId && isPlatformBrowser(this.platformId)) {
         untracked(() => this.loadAnalyses(currentAthleteId));
       }
-    }, { allowSignalWrites: true });
+    });
   }
 
   get strengthsArray(): FormArray<FormGroup> {

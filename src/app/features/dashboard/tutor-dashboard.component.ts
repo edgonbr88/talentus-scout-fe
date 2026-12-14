@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule, DatePipe, DOCUMENT } from '@angular/common';
+import { Component, inject, OnInit, OnDestroy, DOCUMENT } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AthleteService } from '../../core/services/athlete.service';
