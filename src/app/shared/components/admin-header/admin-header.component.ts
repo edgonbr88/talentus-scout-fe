@@ -9,11 +9,10 @@ export interface AdminNavModule {
 }
 
 @Component({
-  selector: 'app-admin-header',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
-  templateUrl: './admin-header.component.html',
-  styleUrls: ['./admin-header.component.css']
+    selector: 'app-admin-header',
+    imports: [CommonModule, RouterLink, RouterLinkActive],
+    templateUrl: './admin-header.component.html',
+    styleUrls: ['./admin-header.component.css']
 })
 export class AdminHeaderComponent {
   @Input({ required: true }) title!: string;

@@ -6,11 +6,10 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 
 @Component({
-  selector: 'app-reset-password',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
-  templateUrl: './reset-password.component.html',
-  styles: [`
+    selector: 'app-reset-password',
+    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
+    templateUrl: './reset-password.component.html',
+    styles: [`
     .auth-wrapper {
       min-height: calc(100vh - 180px);
       display: flex;

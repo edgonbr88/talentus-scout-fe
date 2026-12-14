@@ -10,11 +10,10 @@ import { WebcamSelfieCaptureComponent } from '../../../shared/components/webcam-
 import { environment } from '../../../../environments/environment';
 
 @Component({
-  selector: 'app-register-tutor',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent, WebcamSelfieCaptureComponent],
-  templateUrl: './register-tutor.component.html',
-  styles: [`
+    selector: 'app-register-tutor',
+    imports: [CommonModule, ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent, WebcamSelfieCaptureComponent],
+    templateUrl: './register-tutor.component.html',
+    styles: [`
     .auth-wrapper {
       min-height: calc(100vh - 180px);
       display: flex;

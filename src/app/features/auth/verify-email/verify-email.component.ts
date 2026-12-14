@@ -4,11 +4,10 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
-  selector: 'app-verify-email',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
-  templateUrl: './verify-email.component.html',
-  styles: [`
+    selector: 'app-verify-email',
+    imports: [CommonModule, RouterModule],
+    templateUrl: './verify-email.component.html',
+    styles: [`
     .verify-page-container {
       min-height: 100vh;
       display: flex;

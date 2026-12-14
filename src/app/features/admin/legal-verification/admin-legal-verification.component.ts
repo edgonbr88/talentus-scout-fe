@@ -12,11 +12,10 @@ import {
 } from '../../../core/models/admin-legal-verification.model';
 
 @Component({
-  selector: 'app-admin-legal-verification',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AdminHeaderComponent],
-  templateUrl: './admin-legal-verification.component.html',
-  styleUrls: ['./admin-legal-verification.component.css']
+    selector: 'app-admin-legal-verification',
+    imports: [CommonModule, FormsModule, RouterLink, AdminHeaderComponent],
+    templateUrl: './admin-legal-verification.component.html',
+    styleUrls: ['./admin-legal-verification.component.css']
 })
 export class AdminLegalVerificationComponent implements OnInit {
   private legalService = inject(AdminLegalVerificationService);

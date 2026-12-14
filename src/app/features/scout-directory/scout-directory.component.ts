@@ -14,11 +14,10 @@ import { PaymentInvitationResponse } from '../../core/services/payment-invitatio
 import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 
 @Component({
-  selector: 'app-scout-directory',
-  standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, VideoPlayerComponent, PaymentInvitationModalComponent, MediaUrlPipe],
-  templateUrl: './scout-directory.component.html',
-  styleUrls: ['./scout-directory.component.css']
+    selector: 'app-scout-directory',
+    imports: [CommonModule, RouterLink, FormsModule, VideoPlayerComponent, PaymentInvitationModalComponent, MediaUrlPipe],
+    templateUrl: './scout-directory.component.html',
+    styleUrls: ['./scout-directory.component.css']
 })
 export class ScoutDirectoryComponent implements OnInit {
   private directoryService = inject(ScoutDirectoryService);

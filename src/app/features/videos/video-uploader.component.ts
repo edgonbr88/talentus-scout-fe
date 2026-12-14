@@ -15,11 +15,10 @@ const ALLOWED_MIME_TYPES = ['video/mp4', 'video/quicktime'];
 const ALLOWED_EXTENSIONS = ['.mp4', '.mov'];
 
 @Component({
-  selector: 'app-video-uploader',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './video-uploader.component.html',
-  styles: [`
+    selector: 'app-video-uploader',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './video-uploader.component.html',
+    styles: [`
     .video-uploader-card {
       background-color: #1E293B;
       border: 1px solid #334155;

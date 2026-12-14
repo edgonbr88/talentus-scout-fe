@@ -8,11 +8,10 @@ import { CompleteProfileRequest } from '../../../core/models/auth.model';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 
 @Component({
-  selector: 'app-complete-profile',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, BrandLogoComponent],
-  templateUrl: './complete-profile.component.html',
-  styles: [`
+    selector: 'app-complete-profile',
+    imports: [CommonModule, ReactiveFormsModule, BrandLogoComponent],
+    templateUrl: './complete-profile.component.html',
+    styles: [`
     .auth-wrapper {
       min-height: calc(100vh - 160px);
       display: flex;

@@ -7,11 +7,10 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 import { AthleteTermsModalComponent } from './athlete-terms-modal/athlete-terms-modal.component';
 
 @Component({
-  selector: 'app-register-athlete',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent, AthleteTermsModalComponent],
-  templateUrl: './register-athlete.component.html',
-  styleUrl: './register-athlete.component.css'
+    selector: 'app-register-athlete',
+    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent, AthleteTermsModalComponent],
+    templateUrl: './register-athlete.component.html',
+    styleUrl: './register-athlete.component.css'
 })
 export class RegisterAthleteComponent {
   private fb = inject(FormBuilder);

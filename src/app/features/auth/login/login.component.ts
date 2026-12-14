@@ -9,11 +9,10 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
 import { environment } from '../../../../environments/environment';
 
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent],
-  templateUrl: './login.component.html',
-  styles: [`
+    selector: 'app-login',
+    imports: [CommonModule, ReactiveFormsModule, RouterLink, OauthConfigModalComponent, BrandLogoComponent],
+    templateUrl: './login.component.html',
+    styles: [`
     .auth-wrapper {
       min-height: calc(100vh - 180px);
       display: flex;

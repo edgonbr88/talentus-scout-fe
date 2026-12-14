@@ -15,20 +15,19 @@ import { ScoutTechnicalAnalysesComponent } from './components/scout-technical-an
 import { PaymentInvitationModalComponent } from '../../shared/components/payment-invitation-modal/payment-invitation-modal.component';
 
 @Component({
-  selector: 'app-bento-profile',
-  standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    ReactiveFormsModule,
-    VideoPlayerComponent,
-    MediaUrlPipe,
-    BrandLogoComponent,
-    ScoutTechnicalAnalysesComponent,
-    PaymentInvitationModalComponent
-  ],
-  templateUrl: './bento-profile.component.html',
-  styleUrls: ['./bento-profile.component.css']
+    selector: 'app-bento-profile',
+    imports: [
+        CommonModule,
+        RouterModule,
+        ReactiveFormsModule,
+        VideoPlayerComponent,
+        MediaUrlPipe,
+        BrandLogoComponent,
+        ScoutTechnicalAnalysesComponent,
+        PaymentInvitationModalComponent
+    ],
+    templateUrl: './bento-profile.component.html',
+    styleUrls: ['./bento-profile.component.css']
 })
 export class BentoProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);

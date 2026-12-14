@@ -7,11 +7,10 @@ import { AdminScoutService } from '../../../core/services/admin-scout.service';
 import { PendingScout } from '../../../core/models/admin-scout.model';
 
 @Component({
-  selector: 'app-admin-scouts',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AdminHeaderComponent],
-  templateUrl: './admin-scouts.component.html',
-  styleUrls: ['./admin-scouts.component.css']
+    selector: 'app-admin-scouts',
+    imports: [CommonModule, FormsModule, RouterLink, AdminHeaderComponent],
+    templateUrl: './admin-scouts.component.html',
+    styleUrls: ['./admin-scouts.component.css']
 })
 export class AdminScoutsComponent implements OnInit {
   private adminScoutService = inject(AdminScoutService);

@@ -5,11 +5,10 @@ import { AthleteService } from '../../../core/services/athlete.service';
 import { AthleteSummary, ClubDto, CreateAthleteRequest } from '../../../core/models/athlete.model';
 
 @Component({
-  selector: 'app-register-athlete-modal',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './register-athlete-modal.component.html',
-  styles: [`
+    selector: 'app-register-athlete-modal',
+    imports: [CommonModule, ReactiveFormsModule],
+    templateUrl: './register-athlete-modal.component.html',
+    styles: [`
     .modal-backdrop {
       position: fixed;
       top: 0;

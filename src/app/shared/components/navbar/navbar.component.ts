@@ -5,11 +5,10 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
 
 @Component({
-  selector: 'app-navbar',
-  standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent],
-  templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.css']
+    selector: 'app-navbar',
+    imports: [CommonModule, RouterLink, RouterLinkActive, BrandLogoComponent],
+    templateUrl: './navbar.component.html',
+    styleUrls: ['./navbar.component.css']
 })
 export class NavbarComponent {
   authService = inject(AuthService);

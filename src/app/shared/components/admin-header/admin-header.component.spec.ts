@@ -4,9 +4,8 @@ import { provideRouter } from '@angular/router';
 import { AdminHeaderComponent } from './admin-header.component';
 
 @Component({
-  standalone: true,
-  imports: [AdminHeaderComponent],
-  template: `
+    imports: [AdminHeaderComponent],
+    template: `
     <app-admin-header [title]="title" [subtitle]="subtitle" [badgeText]="badgeText">
       <button actions id="test-action-btn">Acción Local</button>
     </app-admin-header>

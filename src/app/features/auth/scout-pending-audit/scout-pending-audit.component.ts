@@ -8,11 +8,10 @@ const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg'];
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 
 @Component({
-  selector: 'app-scout-pending-audit',
-  standalone: true,
-  imports: [CommonModule, RouterLink, BrandLogoComponent],
-  templateUrl: './scout-pending-audit.component.html',
-  styleUrl: './scout-pending-audit.component.css'
+    selector: 'app-scout-pending-audit',
+    imports: [CommonModule, RouterLink, BrandLogoComponent],
+    templateUrl: './scout-pending-audit.component.html',
+    styleUrl: './scout-pending-audit.component.css'
 })
 export class ScoutPendingAuditComponent implements OnInit {
   private route = inject(ActivatedRoute);

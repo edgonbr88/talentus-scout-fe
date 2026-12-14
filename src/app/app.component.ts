@@ -5,11 +5,10 @@ import { BrandLogoComponent } from './shared/components/brand-logo/brand-logo.co
 import { SocialAuthManagerService } from './core/auth/social-auth-manager.service';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, NavbarComponent, BrandLogoComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+    selector: 'app-root',
+    imports: [RouterOutlet, NavbarComponent, BrandLogoComponent],
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit {
   private readonly socialAuthManager = inject(SocialAuthManagerService);

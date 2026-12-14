@@ -14,11 +14,10 @@ import { BulkImportService } from '../../../core/services/bulk-import.service';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 
 @Component({
-  selector: 'app-tutor-activation',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
-  templateUrl: './tutor-activation.component.html',
-  styleUrl: './tutor-activation.component.css'
+    selector: 'app-tutor-activation',
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, BrandLogoComponent],
+    templateUrl: './tutor-activation.component.html',
+    styleUrl: './tutor-activation.component.css'
 })
 export class TutorActivationComponent implements OnInit {
   private fb = inject(FormBuilder);

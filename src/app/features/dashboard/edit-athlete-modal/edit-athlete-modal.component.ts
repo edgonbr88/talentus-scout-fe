@@ -75,11 +75,10 @@ function otherLabelRequiresUrlValidator(group: AbstractControl): ValidationError
 }
 
 @Component({
-  selector: 'app-edit-athlete-modal',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './edit-athlete-modal.component.html',
-  styleUrls: ['./edit-athlete-modal.component.css']
+    selector: 'app-edit-athlete-modal',
+    imports: [CommonModule, ReactiveFormsModule],
+    templateUrl: './edit-athlete-modal.component.html',
+    styleUrls: ['./edit-athlete-modal.component.css']
 })
 export class EditAthleteModalComponent implements OnInit, OnChanges {
   private fb = inject(FormBuilder);

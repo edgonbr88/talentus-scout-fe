@@ -10,11 +10,10 @@ import { WebcamSelfieCaptureComponent } from '../../../shared/components/webcam-
 import { ScoutTermsModalComponent } from './scout-terms-modal/scout-terms-modal.component';
 
 @Component({
-  selector: 'app-register-scout',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent, WebcamSelfieCaptureComponent, ScoutTermsModalComponent],
-  templateUrl: './register-scout.component.html',
-  styleUrl: './register-scout.component.css'
+    selector: 'app-register-scout',
+    imports: [CommonModule, ReactiveFormsModule, RouterLink, BrandLogoComponent, WebcamSelfieCaptureComponent, ScoutTermsModalComponent],
+    templateUrl: './register-scout.component.html',
+    styleUrl: './register-scout.component.css'
 })
 export class RegisterScoutComponent implements OnInit {
   private fb = inject(FormBuilder);

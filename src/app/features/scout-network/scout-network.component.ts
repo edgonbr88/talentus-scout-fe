@@ -17,11 +17,10 @@ import {
 } from '../../core/models/scout-network.model';
 
 @Component({
-  selector: 'app-scout-network',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MediaUrlPipe],
-  templateUrl: './scout-network.component.html',
-  styleUrls: ['./scout-network.component.css']
+    selector: 'app-scout-network',
+    imports: [CommonModule, FormsModule, RouterLink, MediaUrlPipe],
+    templateUrl: './scout-network.component.html',
+    styleUrls: ['./scout-network.component.css']
 })
 export class ScoutNetworkComponent implements OnInit {
   private networkService = inject(ScoutNetworkService);

@@ -27,11 +27,10 @@ import {
 } from '../../../../core/models/scout-technical-analysis.model';
 
 @Component({
-  selector: 'app-scout-technical-analyses',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './scout-technical-analyses.component.html',
-  styleUrls: ['./scout-technical-analyses.component.css']
+    selector: 'app-scout-technical-analyses',
+    imports: [CommonModule, ReactiveFormsModule],
+    templateUrl: './scout-technical-analyses.component.html',
+    styleUrls: ['./scout-technical-analyses.component.css']
 })
 export class ScoutTechnicalAnalysesComponent {
   private fb = inject(FormBuilder);
