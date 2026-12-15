@@ -2,7 +2,7 @@
   <!-- ENCABEZADO ESTANDARIZADO DE COMANDO ADMINISTRATIVO -->
   <app-admin-header
     title="Mantenedor de Clubes y Organizaciones"
-    subtitle="Gestiona, audita y valida las academias, clubes formativos y universidades del fútbol juvenil venezolano. Promueve organizaciones oficiales y administra la integridad del ecosistema deportivo."
+    subtitle="Gestiona, audita y valida las academias, clubes polideportivos y universidades del deporte juvenil. Promueve organizaciones oficiales y administra sus disciplinas activas."
     badgeText="DIRECTORIO INSTITUCIONAL"
   >
     <button actions (click)="openCreateModal()" class="btn btn-primary btn-sm" type="button">
@@ -77,6 +77,21 @@
     </div>
 
     <div class="filter-pills">
+      <div class="sport-filter-wrap">
+        <label for="sport-filter-select" class="sr-only">Filtrar por disciplina deportiva</label>
+        <select
+          id="sport-filter-select"
+          class="sport-filter-select"
+          [ngModel]="selectedSportFilter()"
+          (ngModelChange)="onSportFilterChange($event)"
+          aria-label="Filtrar por disciplina deportiva"
+        >
+          <option value="ALL">Todos los deportes</option>
+          @for (sport of availableSports(); track sport.code) {
+            <option [value]="sport.code">{{ sport.name }}</option>
+          }
+        </select>
+      </div>
       <button
         type="button"
         class="filter-pill"
@@ -166,6 +181,11 @@
                       @if (club.federationCode) {
                         <span class="club-fed-code">Código: {{ club.federationCode }}</span>
                       }
+                      <div class="club-sports-row" aria-label="Disciplinas deportivas del club">
+                        @for (sportLabel of getClubSportLabels(club); track sportLabel) {
+                          <span class="club-sport-chip">{{ sportLabel }}</span>
+                        }
+                      </div>
                     </div>
                   </div>
                 </td>
@@ -283,7 +303,7 @@
             </div>
           }
 
-          <form (ngSubmit)="saveClub()" class="club-form">
+          <form id="club-edit-form" (ngSubmit)="saveClub()" class="club-form">
             <div class="form-group">
               <label for="form-name" class="form-label">Nombre de la Organización *</label>
               <input
@@ -295,6 +315,29 @@
                 placeholder="Ej. Academia Puerto Cabello, Caracas FC, Universidad Central..."
                 required
               />
+            </div>
+
+            <!-- DISCIPLINAS DEPORTIVAS (MULTI-SELECCIÓN) -->
+            <div class="form-group">
+              <div class="sport-selector-header">
+                <span class="form-label">Disciplinas Deportivas *</span>
+                <span class="sport-selector-count">{{ formSportCodes().length }} seleccionada{{ formSportCodes().length === 1 ? '' : 's' }}</span>
+              </div>
+              <div class="sport-chips-grid" role="group" aria-label="Disciplinas deportivas del club">
+                @for (sport of availableSports(); track sport.code) {
+                  <button
+                    type="button"
+                    class="sport-toggle-chip"
+                    [class.selected]="isFormSportSelected(sport.code)"
+                    [attr.aria-pressed]="isFormSportSelected(sport.code)"
+                    (click)="toggleFormSport(sport.code)"
+                  >
+                    <span class="sport-toggle-check" aria-hidden="true">{{ isFormSportSelected(sport.code) ? '✓' : '+' }}</span>
+                    <span>{{ sport.name }}</span>
+                  </button>
+                }
+              </div>
+              <p class="file-hint">Selecciona una o más disciplinas que practica esta organización polideportiva.</p>
             </div>
 
             <div class="form-grid-2">
@@ -405,21 +448,21 @@
                 <span class="switch-sub">Habilitará el distintivo oficial verde y prioridad en el directorio de talentos.</span>
               </div>
             </div>
-
-            <footer class="modal-footer">
-              <button (click)="closeEditModal()" class="btn btn-secondary" type="button" [disabled]="isProcessing()">
-                Cancelar
-              </button>
-              <button class="btn btn-primary" type="submit" [disabled]="isProcessing()">
-                @if (isProcessing()) {
-                  <span class="spinner-small"></span> Guardando...
-                } @else {
-                  {{ editingClub() ? 'Actualizar Club' : 'Guardar y Publicar' }}
-                }
-              </button>
-            </footer>
           </form>
         </div>
+
+        <footer class="modal-footer">
+          <button (click)="closeEditModal()" class="btn btn-secondary" type="button" [disabled]="isProcessing()">
+            Cancelar
+          </button>
+          <button class="btn btn-primary" type="submit" form="club-edit-form" [disabled]="isProcessing()">
+            @if (isProcessing()) {
+              <span class="spinner-small"></span> Guardando...
+            } @else {
+              {{ editingClub() ? 'Actualizar Club' : 'Guardar y Publicar' }}
+            }
+          </button>
+        </footer>
       </div>
     </div>
   }

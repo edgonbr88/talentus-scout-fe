@@ -10,6 +10,8 @@ export interface AdminClub {
   createdAt: string;
   athletesCount: number;
   scoutsCount: number;
+  sportCodes?: string[];
+  sportNames?: string[];
 }
 
 export interface AdminClubPage {
@@ -35,6 +37,7 @@ export interface CreateClubPayload {
   country?: string;
   logoUrl?: string;
   verifiedOfficial?: boolean;
+  sportCodes?: string[];
 }
 
 export interface UpdateClubPayload {
@@ -45,4 +48,5 @@ export interface UpdateClubPayload {
   country: string;
   logoUrl?: string;
   verifiedOfficial?: boolean;
+  sportCodes?: string[];
 }

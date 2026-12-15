@@ -161,5 +161,6 @@ export interface ClubDto {
   country?: string;
   logoUrl?: string;
   verifiedOfficial?: boolean;
+  sportCodes?: string[];
 }
 
