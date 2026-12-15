@@ -24,6 +24,9 @@ export class ScoutDirectoryService {
     if (trimmedQuery) {
       params = params.set('query', trimmedQuery);
     }
+    if (filters.sportCode && filters.sportCode !== 'ALL') {
+      params = params.set('sportCode', filters.sportCode);
+    }
     if (filters.birthYear !== undefined && filters.birthYear !== null) {
       params = params.set('birthYear', filters.birthYear.toString());
     }

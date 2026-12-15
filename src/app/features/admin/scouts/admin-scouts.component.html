@@ -132,6 +132,16 @@
                   <span class="info-label">Postulación:</span>
                   <span class="info-value">{{ scout.createdAt | date:'d/MM/yyyy, h:mm a' }}</span>
                 </div>
+                @if (scout.interestedSportNames && scout.interestedSportNames.length > 0) {
+                  <div class="info-row info-row-sports">
+                    <span class="info-label">Disciplinas:</span>
+                    <div class="scout-sports-badges">
+                      @for (sportName of scout.interestedSportNames; track sportName) {
+                        <span class="sport-badge-mini">{{ sportName }}</span>
+                      }
+                    </div>
+                  </div>
+                }
                 @if (scout.linkedinUrl) {
                   <div class="info-row">
                     <span class="info-label">LinkedIn:</span>
@@ -298,7 +308,14 @@
                       {{ scout.organizationName }}
                     </td>
                     <td style="padding: 14px 18px; color: var(--color-text-muted);">
-                      {{ scout.scoutRole }}
+                      <div>{{ scout.scoutRole }}</div>
+                      @if (scout.interestedSportNames && scout.interestedSportNames.length > 0) {
+                        <div class="scout-sports-badges scout-sports-badges-table">
+                          @for (sportName of scout.interestedSportNames; track sportName) {
+                            <span class="sport-badge-mini">{{ sportName }}</span>
+                          }
+                        </div>
+                      }
                     </td>
                     <td style="padding: 14px 18px;">
                       <span

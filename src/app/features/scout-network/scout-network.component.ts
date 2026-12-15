@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, merge } from 'rxjs';
 import { ScoutNetworkService } from '../../core/services/scout-network.service';
+import { SportCatalogService } from '../../core/services/sport-catalog.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 import { PageResponse } from '../../core/models/scout-directory.model';
@@ -24,8 +25,11 @@ import {
 })
 export class ScoutNetworkComponent implements OnInit {
   private networkService = inject(ScoutNetworkService);
+  private sportCatalogService = inject(SportCatalogService);
   private destroyRef = inject(DestroyRef);
   authService = inject(AuthService);
+
+  readonly availableSports = this.sportCatalogService.sports;
 
   private searchInput$ = new Subject<string>();
   private searchImmediate$ = new Subject<string>();
@@ -42,6 +46,7 @@ export class ScoutNetworkComponent implements OnInit {
   // Facetas y filtros
   facets = signal<ScoutNetworkFiltersResponse | null>(null);
   searchQuery = signal<string>('');
+  selectedSport = signal<string>('');
   selectedOrganization = signal<string>('');
   selectedCountry = signal<string>('');
   sameClubOnly = signal<boolean>(false);
@@ -70,10 +75,12 @@ export class ScoutNetworkComponent implements OnInit {
   editCountry = signal<string>('');
   editState = signal<string>('');
   editLinkedinUrl = signal<string>('');
+  editInterestedSportCodes = signal<string[]>(['FOOTBALL']);
 
   readonly isScoutRole = computed(() => this.authService.currentUser()?.role === 'SCOUT');
 
   ngOnInit(): void {
+    this.sportCatalogService.loadSports().subscribe();
     this.setupSearchDebounce();
     this.loadFilters();
     this.fetchColleagues(0);
@@ -109,6 +116,7 @@ export class ScoutNetworkComponent implements OnInit {
       page,
       size: this.pageSize(),
       query: trimmedQuery ? trimmedQuery : null,
+      sportCode: this.selectedSport() ? this.selectedSport() : null,
       clubId: !this.sameClubOnly() && orgOption?.clubId ? orgOption.clubId : null,
       organizationName: !this.sameClubOnly() && !orgOption?.clubId && this.selectedOrganization()
         ? this.selectedOrganization()
@@ -146,6 +154,11 @@ export class ScoutNetworkComponent implements OnInit {
     this.searchImmediate$.next('');
   }
 
+  onSportChange(sportCode: string): void {
+    this.selectedSport.set(sportCode || '');
+    this.fetchColleagues(0);
+  }
+
   onOrganizationChange(orgName: string): void {
     this.selectedOrganization.set(orgName);
     if (orgName) {
@@ -171,6 +184,7 @@ export class ScoutNetworkComponent implements OnInit {
   hasActiveFilters(): boolean {
     return (
       this.searchQuery().trim().length > 0 ||
+      !!this.selectedSport() ||
       !!this.selectedOrganization() ||
       !!this.selectedCountry() ||
       this.sameClubOnly()
@@ -179,6 +193,7 @@ export class ScoutNetworkComponent implements OnInit {
 
   resetFilters(): void {
     this.searchQuery.set('');
+    this.selectedSport.set('');
     this.selectedOrganization.set('');
     this.selectedCountry.set('');
     this.sameClubOnly.set(false);
@@ -255,7 +270,26 @@ export class ScoutNetworkComponent implements OnInit {
     this.showSettingsModal.set(false);
   }
 
+  toggleEditSport(code: string): void {
+    this.editInterestedSportCodes.update((current) => {
+      if (current.includes(code)) {
+        return current.filter((c) => c !== code);
+      }
+      const order = this.availableSports().map((s) => s.code);
+      const next = [...current, code];
+      return order.length > 0 ? order.filter((c) => next.includes(c)) : next;
+    });
+    if (this.editInterestedSportCodes().length > 0 && this.settingsError()?.includes('deporte')) {
+      this.settingsError.set(null);
+    }
+  }
+
   saveNetworkSettings(): void {
+    if (this.editInterestedSportCodes().length === 0) {
+      this.settingsError.set('Debes seleccionar al menos un deporte de interés.');
+      return;
+    }
+
     this.isSavingSettings.set(true);
     this.settingsError.set(null);
     this.settingsSuccess.set(null);
@@ -266,12 +300,21 @@ export class ScoutNetworkComponent implements OnInit {
       showEmailInNetwork: this.editShowEmail(),
       country: this.editCountry().trim() || null,
       state: this.editState().trim() || null,
-      linkedinUrl: this.editLinkedinUrl().trim() || null
+      linkedinUrl: this.editLinkedinUrl().trim() || null,
+      interestedSportCodes: this.editInterestedSportCodes()
     }).subscribe({
       next: (updated) => {
         this.applySettingsToState(updated);
+        const currentUser = this.authService.currentUser();
+        if (currentUser && updated.interestedSportCodes) {
+          this.authService.currentUser.set({
+            ...currentUser,
+            interestedSportCodes: updated.interestedSportCodes,
+            interestedSportNames: updated.interestedSportNames || []
+          });
+        }
         this.isSavingSettings.set(false);
-        this.settingsSuccess.set('Tus preferencias de privacidad en la Red de Scouts fueron guardadas.');
+        this.settingsSuccess.set('Tus preferencias de privacidad y deportes en la Red de Scouts fueron guardadas.');
         this.loadFilters();
         this.fetchColleagues(this.currentPage());
       },
@@ -344,6 +387,11 @@ export class ScoutNetworkComponent implements OnInit {
     this.editCountry.set(settings.country || '');
     this.editState.set(settings.state || '');
     this.editLinkedinUrl.set(settings.linkedinUrl || '');
+    this.editInterestedSportCodes.set(
+      settings.interestedSportCodes && settings.interestedSportCodes.length > 0
+        ? [...settings.interestedSportCodes]
+        : ['FOOTBALL']
+    );
   }
 
   getInitials(fullName: string): string {

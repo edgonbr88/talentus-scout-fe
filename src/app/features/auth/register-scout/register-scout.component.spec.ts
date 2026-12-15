@@ -1,11 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { RegisterScoutComponent } from './register-scout.component';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { AthleteService } from '../../../core/services/athlete.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { ClubDto } from '../../../core/models/athlete.model';
+import { SportDto } from '../../../core/models/sport.model';
 
 describe('RegisterScoutComponent', () => {
   let component: RegisterScoutComponent;
@@ -23,17 +26,28 @@ describe('RegisterScoutComponent', () => {
     verifiedOfficial: true
   };
 
+  const mockSports: SportDto[] = [
+    { code: 'FOOTBALL', name: 'Fútbol', lateralityLabel: 'Pierna hábil', displayOrder: 1, positions: [] },
+    { code: 'BASKETBALL', name: 'Baloncesto', lateralityLabel: 'Perfil hábil', displayOrder: 2, positions: [] }
+  ];
+
   beforeEach(async () => {
     authServiceSpy = jasmine.createSpyObj('AuthService', ['registerScout']);
     athleteServiceSpy = jasmine.createSpyObj('AthleteService', ['getClubs']);
     athleteServiceSpy.getClubs.and.returnValue(of([mockClub]));
+
+    const sportCatalogStub = {
+      sports: signal<SportDto[]>(mockSports),
+      loadSports: () => of(mockSports)
+    };
 
     await TestBed.configureTestingModule({
       imports: [RegisterScoutComponent],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: authServiceSpy },
-        { provide: AthleteService, useValue: athleteServiceSpy }
+        { provide: AthleteService, useValue: athleteServiceSpy },
+        { provide: SportCatalogService, useValue: sportCatalogStub }
       ]
     }).compileComponents();
 
@@ -271,5 +285,59 @@ describe('RegisterScoutComponent', () => {
     expect(component.isLoading).toBeFalse();
     expect(component.conflictEmail).toBe('duplicado@club.com');
     expect(component.errorMessage).toContain('Ya existe un usuario registrado');
+  });
+
+  it('debe exigir al menos un deporte de interés y enviarlos en FormData (TS-96)', () => {
+    const file = new File(['dummy content'], 'credencial.pdf', { type: 'application/pdf' });
+    component.selectedFile = file;
+    component.selectedIdDocumentFile = file;
+    component.selectedSelfieFile = file;
+
+    component.registerForm.setValue({
+      fullName: 'Carlos Scout',
+      email: 'multi@caracasfc.org',
+      password: 'password123',
+      phoneNumber: '+584120001122',
+      idDocumentType: 'Cédula de Identidad',
+      idDocumentNumber: '12345678',
+      organizationSelect: 'club-123',
+      organizationName: 'Caracas FC',
+      organizationClubId: 'club-123',
+      customClubName: '',
+      customClubCity: '',
+      customClubState: '',
+      customClubCountry: 'Venezuela',
+      scoutRole: 'Reclutador Oficial',
+      customScoutRole: '',
+      linkedinUrl: '',
+      acceptTerms: true
+    });
+
+    // Desmarcar Fútbol deja sin deportes -> bloquea envío
+    component.toggleSport('FOOTBALL');
+    component.onSubmit();
+    expect(authServiceSpy.registerScout).not.toHaveBeenCalled();
+    expect(component.sportsError).toContain('al menos una disciplina');
+
+    // Seleccionar Baloncesto y Fútbol -> permite envío y envía ambos
+    component.toggleSport('BASKETBALL');
+    component.toggleSport('FOOTBALL');
+    authServiceSpy.registerScout.and.returnValue(of({
+      scoutProfileId: 'scout-96',
+      userId: 'user-96',
+      token: 'jwt-token',
+      role: 'SCOUT' as any,
+      accountStatus: 'PENDING_VERIFICATION' as any,
+      verificationStatus: 'PENDING' as any,
+      email: 'multi@caracasfc.org',
+      fullName: 'Carlos Scout',
+      organizationName: 'Caracas FC',
+      scoutRole: 'Reclutador Oficial'
+    }));
+
+    component.onSubmit();
+    expect(authServiceSpy.registerScout).toHaveBeenCalled();
+    const sentFormData = authServiceSpy.registerScout.calls.mostRecent().args[0] as FormData;
+    expect(sentFormData.getAll('interestedSportCodes')).toEqual(['FOOTBALL', 'BASKETBALL']);
   });
 });

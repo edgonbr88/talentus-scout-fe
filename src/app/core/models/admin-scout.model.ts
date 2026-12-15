@@ -18,6 +18,8 @@ export interface PendingScout {
   linkedinUrl?: string;
   verificationStatus: ScoutVerificationStatus;
   bulkImportEnabled?: boolean;
+  interestedSportCodes?: string[];
+  interestedSportNames?: string[];
   createdAt: string;
 }
 

@@ -546,3 +546,56 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/* Deportes de interés del scout (TS-96) */
+.sport-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sport-count-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #34d399;
+}
+
+.sport-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.sport-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sport-chip-btn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #f8fafc;
+}
+
+.sport-chip-btn:focus-visible {
+  outline: none;
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.sport-chip-btn.selected {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10b981;
+  color: #ecfdf5;
+}

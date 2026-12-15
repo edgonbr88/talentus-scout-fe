@@ -39,6 +39,9 @@ export class ScoutNetworkService {
     if (filters.country) {
       params = params.set('country', filters.country);
     }
+    if (filters.sportCode && filters.sportCode !== 'ALL') {
+      params = params.set('sportCode', filters.sportCode);
+    }
     if (filters.sameClubOnly) {
       params = params.set('sameClubOnly', 'true');
     }
@@ -63,6 +66,10 @@ export class ScoutNetworkService {
 
   updateMyNetworkSettings(payload: UpdateScoutNetworkSettingsRequest): Observable<ScoutNetworkSettings> {
     return this.http.put<ScoutNetworkSettings>(`${this.profileUrl}/network-settings`, payload);
+  }
+
+  updateMyInterestedSports(interestedSportCodes: string[]): Observable<ScoutNetworkSettings> {
+    return this.http.put<ScoutNetworkSettings>(`${this.profileUrl}/sports`, { interestedSportCodes });
   }
 
   uploadPublicPhoto(file: File): Observable<ScoutPhotoResponse> {

@@ -5,6 +5,9 @@ export interface ScoutDirectoryAthleteItem {
   birthDate: string;
   birthYear: number;
   category: string;
+  sportCode?: string;
+  sportName?: string;
+  lateralityLabel?: string;
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
@@ -38,6 +41,7 @@ export interface ScoutDirectoryAthleteItem {
 
 export interface ScoutDirectoryFilters {
   query?: string | null;
+  sportCode?: string | null;
   birthYear?: number | null;
   birthYearFrom?: number | null;
   birthYearTo?: number | null;

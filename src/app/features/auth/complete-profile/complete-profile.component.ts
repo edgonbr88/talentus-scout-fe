@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { UserRole } from '../../../core/models/user.model';
 import { CompleteProfileRequest } from '../../../core/models/auth.model';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
@@ -247,12 +248,50 @@ import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-
       padding: 13px;
       margin-top: 10px;
     }
+
+    .sport-chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .sport-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      background: var(--color-surface-elevated);
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sport-chip-btn:focus-visible {
+      outline: none;
+      border-color: var(--color-accent-pitch);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    .sport-chip-btn.selected {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--color-accent-pitch);
+      color: #ecfdf5;
+    }
   `]
 })
 export class CompleteProfileComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private sportCatalogService = inject(SportCatalogService);
   private router = inject(Router);
+
+  readonly availableSports = this.sportCatalogService.sports;
+  selectedSportCodes: string[] = ['FOOTBALL'];
+  sportsError: string | null = null;
 
   isLoading = false;
   errorMessage: string | null = null;
@@ -272,7 +311,25 @@ export class CompleteProfileComponent implements OnInit {
       this.authService.navigateByRole();
       return;
     }
+    this.sportCatalogService.loadSports().subscribe();
     this.updateRoleValidators('TUTOR');
+  }
+
+  toggleSport(code: string): void {
+    if (this.selectedSportCodes.includes(code)) {
+      this.selectedSportCodes = this.selectedSportCodes.filter((c) => c !== code);
+    } else {
+      const order = this.availableSports().map((s) => s.code);
+      const next = [...this.selectedSportCodes, code];
+      this.selectedSportCodes = order.length > 0 ? order.filter((c) => next.includes(c)) : next;
+    }
+    this.sportsError = this.selectedSportCodes.length === 0
+      ? 'Debes seleccionar al menos una disciplina deportiva de interés.'
+      : null;
+  }
+
+  isSportSelected(code: string): boolean {
+    return this.selectedSportCodes.includes(code);
   }
 
   setRole(role: UserRole): void {
@@ -297,6 +354,10 @@ export class CompleteProfileComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.selectedRole === 'SCOUT' && this.selectedSportCodes.length === 0) {
+      this.sportsError = 'Debes seleccionar al menos una disciplina deportiva de interés.';
+      return;
+    }
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
@@ -312,7 +373,8 @@ export class CompleteProfileComponent implements OnInit {
       acceptLegalConsent: formVal.role === 'TUTOR' ? formVal.acceptLegalConsent : undefined,
       organizationName: formVal.organizationName || undefined,
       scoutRole: formVal.scoutRole || undefined,
-      linkedinUrl: formVal.linkedinUrl || undefined
+      linkedinUrl: formVal.linkedinUrl || undefined,
+      interestedSportCodes: formVal.role === 'SCOUT' ? [...this.selectedSportCodes] : undefined
     };
 
     this.authService.completeProfile(request).subscribe({

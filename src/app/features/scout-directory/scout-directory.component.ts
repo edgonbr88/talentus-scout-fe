@@ -5,8 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, merge } from 'rxjs';
 import { ScoutDirectoryService } from '../../core/services/scout-directory.service';
+import { ScoutNetworkService } from '../../core/services/scout-network.service';
+import { SportCatalogService } from '../../core/services/sport-catalog.service';
 import { VideoUploadService } from '../../core/services/video-upload.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { SportDto } from '../../core/models/sport.model';
 import { PageResponse, ScoutDirectoryAthleteItem, ScoutDirectoryFilters } from '../../core/models/scout-directory.model';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
 import { PaymentInvitationModalComponent } from '../../shared/components/payment-invitation-modal/payment-invitation-modal.component';
@@ -21,9 +24,13 @@ import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 })
 export class ScoutDirectoryComponent implements OnInit {
   private directoryService = inject(ScoutDirectoryService);
+  private scoutNetworkService = inject(ScoutNetworkService);
+  private sportCatalogService = inject(SportCatalogService);
   private videoUploadService = inject(VideoUploadService);
   private destroyRef = inject(DestroyRef);
   authService = inject(AuthService);
+
+  readonly availableSports = this.sportCatalogService.sports;
 
   private searchInput$ = new Subject<string>();
   private searchImmediate$ = new Subject<string>();
@@ -55,6 +62,7 @@ export class ScoutDirectoryComponent implements OnInit {
 
   // Filtros seleccionados
   searchQuery = signal<string>('');
+  selectedSport = signal<string>('');
   selectedBirthYear = signal<number | null>(null);
   selectedBirthYearFrom = signal<number | null>(null);
   selectedBirthYearTo = signal<number | null>(null);
@@ -72,20 +80,87 @@ export class ScoutDirectoryComponent implements OnInit {
   selectedPaymentStatus = signal<'ALL' | 'PAID' | 'UNPAID'>('ALL');
   inviteModalAthlete = signal<ScoutDirectoryAthleteItem | null>(null);
 
-  // Opciones de Posiciones
-  readonly positionOptions = [
+  // Modal de gestión rápida de deportes de interés del scout (TS-96)
+  isSportsModalOpen = signal<boolean>(false);
+  editingSportCodes = signal<string[]>([]);
+  isSavingSports = signal<boolean>(false);
+  sportsModalError = signal<string | null>(null);
+
+  // Opciones de Posiciones (dinámicas según deporte activo)
+  private readonly defaultFootballPositions = [
     { value: '', label: 'Todas las posiciones' },
-    { value: 'PORTERO', label: 'Portero (POR)' },
-    { value: 'DEFENSA_CENTRAL', label: 'Defensa Central (DFC)' },
-    { value: 'LATERAL_DERECHO', label: 'Lateral Derecho (LD)' },
-    { value: 'LATERAL_IZQUIERDO', label: 'Lateral Izquierdo (LI)' },
-    { value: 'PIVOTE_DEFENSIVO', label: 'Pivote Defensivo (MCD)' },
-    { value: 'MEDIOCAMPISTA_CENTRAL', label: 'Mediocampista Central (MC)' },
-    { value: 'MEDIOCAMPISTA_OFENSIVO', label: 'Mediocampista Ofensivo (MCO)' },
-    { value: 'EXTREMO_DERECHO', label: 'Extremo Derecho (ED)' },
-    { value: 'EXTREMO_IZQUIERDO', label: 'Extremo Izquierdo (EI)' },
-    { value: 'DELANTERO_CENTRO', label: 'Delantero Centro (DC)' }
+    { value: 'Portero', label: 'Portero' },
+    { value: 'Defensa Central', label: 'Defensa Central' },
+    { value: 'Lateral Derecho', label: 'Lateral Derecho' },
+    { value: 'Lateral Izquierdo', label: 'Lateral Izquierdo' },
+    { value: 'Mediocampista Defensivo', label: 'Mediocampista Defensivo' },
+    { value: 'Mediocampista Central', label: 'Mediocampista Central' },
+    { value: 'Mediocampista Ofensivo', label: 'Mediocampista Ofensivo' },
+    { value: 'Extremo Derecho', label: 'Extremo Derecho' },
+    { value: 'Extremo Izquierdo', label: 'Extremo Izquierdo' },
+    { value: 'Delantero Centro', label: 'Delantero Centro' }
   ];
+
+  get scoutInterestedSports(): SportDto[] {
+    const all = this.availableSports();
+    if (this.isAdmin()) {
+      return all;
+    }
+    const userCodes = this.authService.currentUser()?.interestedSportCodes;
+    if (!userCodes || userCodes.length === 0) {
+      return all.filter((s) => s.code === 'FOOTBALL');
+    }
+    return all.filter((s) => userCodes.includes(s.code));
+  }
+
+  get showSportFilter(): boolean {
+    return this.isAdmin() || this.scoutInterestedSports.length >= 2;
+  }
+
+  get activeSportForCatalog(): string | null {
+    if (this.selectedSport()) {
+      return this.selectedSport();
+    }
+    if (!this.isAdmin() && this.scoutInterestedSports.length === 1) {
+      return this.scoutInterestedSports[0].code;
+    }
+    return null;
+  }
+
+  get positionOptions(): { value: string; label: string }[] {
+    const activeCode = this.activeSportForCatalog;
+    if (activeCode) {
+      const positions = this.sportCatalogService.getPositionsForSport(activeCode);
+      if (positions.length > 0) {
+        return [
+          { value: '', label: 'Todas las posiciones' },
+          ...positions.map((p) => ({ value: p.name, label: p.name }))
+        ];
+      }
+    }
+    const scopedSports = this.scoutInterestedSports;
+    if (scopedSports.length > 0) {
+      const seen = new Set<string>();
+      const opts: { value: string; label: string }[] = [{ value: '', label: 'Todas las posiciones' }];
+      for (const sport of scopedSports) {
+        for (const p of sport.positions || []) {
+          if (!seen.has(p.name)) {
+            seen.add(p.name);
+            opts.push({ value: p.name, label: p.name });
+          }
+        }
+      }
+      if (opts.length > 1) {
+        return opts;
+      }
+    }
+    return this.defaultFootballPositions;
+  }
+
+  get lateralityFilterLabel(): string {
+    const activeCode = this.activeSportForCatalog;
+    return activeCode ? this.sportCatalogService.getLateralityLabel(activeCode) : 'Perfil / Pierna hábil';
+  }
 
   // Opciones de Pierna Hábil
   readonly footOptions = [
@@ -106,8 +181,76 @@ export class ScoutDirectoryComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.sportCatalogService.loadSports().subscribe();
     this.setupDebouncedFilters();
     this.fetchAthletes();
+  }
+
+  onSportChange(sportCode: string): void {
+    this.selectedSport.set(sportCode || '');
+    this.selectedPosition.set('');
+    this.fetchAthletes(0);
+  }
+
+  openSportsModal(): void {
+    const currentCodes = this.authService.currentUser()?.interestedSportCodes;
+    this.editingSportCodes.set(currentCodes && currentCodes.length > 0 ? [...currentCodes] : ['FOOTBALL']);
+    this.sportsModalError.set(null);
+    this.isSportsModalOpen.set(true);
+  }
+
+  closeSportsModal(): void {
+    if (!this.isSavingSports()) {
+      this.isSportsModalOpen.set(false);
+    }
+  }
+
+  toggleEditSport(code: string): void {
+    this.editingSportCodes.update((current) => {
+      if (current.includes(code)) {
+        return current.filter((c) => c !== code);
+      }
+      const order = this.availableSports().map((s) => s.code);
+      const next = [...current, code];
+      return order.length > 0 ? order.filter((c) => next.includes(c)) : next;
+    });
+    if (this.editingSportCodes().length > 0) {
+      this.sportsModalError.set(null);
+    }
+  }
+
+  saveScoutSports(): void {
+    const codes = this.editingSportCodes();
+    if (codes.length === 0) {
+      this.sportsModalError.set('Debes mantener al menos una disciplina deportiva seleccionada.');
+      return;
+    }
+    this.isSavingSports.set(true);
+    this.sportsModalError.set(null);
+    this.scoutNetworkService.updateMyInterestedSports(codes).subscribe({
+      next: (updated) => {
+        const updatedCodes = updated.interestedSportCodes || codes;
+        const currentUser = this.authService.currentUser();
+        if (currentUser) {
+          this.authService.currentUser.set({
+            ...currentUser,
+            interestedSportCodes: updatedCodes,
+            interestedSportNames: updated.interestedSportNames || []
+          });
+        }
+        if (this.selectedSport() && !updatedCodes.includes(this.selectedSport())) {
+          this.selectedSport.set('');
+          this.selectedPosition.set('');
+        }
+        this.isSavingSports.set(false);
+        this.isSportsModalOpen.set(false);
+        this.fetchAthletes(0);
+      },
+      error: (err) => {
+        this.isSavingSports.set(false);
+        this.sportsModalError.set(err.error?.message || 'No se pudieron actualizar tus disciplinas.');
+      }
+    });
   }
 
   private setupDebouncedFilters(): void {
@@ -141,6 +284,7 @@ export class ScoutDirectoryComponent implements OnInit {
       page,
       size: this.pageSize(),
       query: trimmedQuery ? trimmedQuery : null,
+      sportCode: this.selectedSport() ? this.selectedSport() : null,
       birthYear: this.selectedBirthYear(),
       birthYearFrom: this.selectedBirthYearFrom(),
       birthYearTo: this.selectedBirthYearTo(),
@@ -272,6 +416,7 @@ export class ScoutDirectoryComponent implements OnInit {
   hasActiveFilters(): boolean {
     return (
       this.searchQuery().trim().length > 0 ||
+      !!this.selectedSport() ||
       this.selectedBirthYear() !== null ||
       this.selectedBirthYearFrom() !== null ||
       this.selectedBirthYearTo() !== null ||
@@ -291,6 +436,7 @@ export class ScoutDirectoryComponent implements OnInit {
 
   resetFilters(): void {
     this.searchQuery.set('');
+    this.selectedSport.set('');
     this.selectedBirthYear.set(null);
     this.selectedBirthYearFrom.set(null);
     this.selectedBirthYearTo.set(null);

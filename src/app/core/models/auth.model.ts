@@ -71,6 +71,8 @@ export interface UserProfileResponse {
   isProfileCompleted?: boolean;
   bulkImportEnabled?: boolean;
   organizationName?: string;
+  interestedSportCodes?: string[];
+  interestedSportNames?: string[];
 }
 
 export interface SocialAuthRequest {
@@ -98,6 +100,7 @@ export interface CompleteProfileRequest {
   organizationName?: string;
   scoutRole?: string;
   linkedinUrl?: string;
+  interestedSportCodes?: string[];
 }
 
 export interface RegisterScoutRequest {

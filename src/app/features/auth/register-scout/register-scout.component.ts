@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AthleteService } from '../../../core/services/athlete.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { ClubDto } from '../../../core/models/athlete.model';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { WebcamSelfieCaptureComponent } from '../../../shared/components/webcam-selfie-capture/webcam-selfie-capture.component';
@@ -19,7 +20,12 @@ export class RegisterScoutComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private athleteService = inject(AthleteService);
+  private sportCatalogService = inject(SportCatalogService);
   private router = inject(Router);
+
+  readonly availableSports = this.sportCatalogService.sports;
+  selectedSportCodes: string[] = ['FOOTBALL'];
+  sportsError: string | null = null;
 
   registerForm: FormGroup;
   selectedFile: File | null = null;
@@ -117,8 +123,28 @@ export class RegisterScoutComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.sportCatalogService.loadSports().subscribe();
     this.loadClubs();
     this.setupOrganizationListener();
+  }
+
+  toggleSport(code: string): void {
+    if (this.selectedSportCodes.includes(code)) {
+      this.selectedSportCodes = this.selectedSportCodes.filter((c) => c !== code);
+    } else {
+      const catalogOrder = this.availableSports().map((s) => s.code);
+      const next = [...this.selectedSportCodes, code];
+      this.selectedSportCodes = catalogOrder.length > 0
+        ? catalogOrder.filter((c) => next.includes(c))
+        : next;
+    }
+    this.sportsError = this.selectedSportCodes.length === 0
+      ? 'Debes seleccionar al menos una disciplina deportiva de interés.'
+      : null;
+  }
+
+  isSportSelected(code: string): boolean {
+    return this.selectedSportCodes.includes(code);
   }
 
   loadClubs(): void {
@@ -331,7 +357,16 @@ export class RegisterScoutComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.registerForm.invalid || !this.selectedFile || !this.selectedIdDocumentFile || !this.selectedSelfieFile) {
+    if (this.selectedSportCodes.length === 0) {
+      this.sportsError = 'Debes seleccionar al menos una disciplina deportiva de interés.';
+    }
+    if (
+      this.registerForm.invalid ||
+      this.selectedSportCodes.length === 0 ||
+      !this.selectedFile ||
+      !this.selectedIdDocumentFile ||
+      !this.selectedSelfieFile
+    ) {
       this.registerForm.markAllAsTouched();
       if (!this.selectedFile) {
         this.fileError = 'Es obligatorio consignar un documento probatorio o credencial deportiva.';
@@ -408,6 +443,9 @@ export class RegisterScoutComponent implements OnInit {
     formData.append('idDocumentFile', this.selectedIdDocumentFile);
     formData.append('selfieFile', this.selectedSelfieFile);
     formData.append('acceptTerms', 'true');
+    for (const sportCode of this.selectedSportCodes) {
+      formData.append('interestedSportCodes', sportCode);
+    }
 
     const email = this.registerForm.get('email')?.value?.trim();
     const finalDisplayOrg = orgNameValue || 'Agente Independiente';
