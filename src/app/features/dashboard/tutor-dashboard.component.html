@@ -134,6 +134,7 @@
                 <div class="athlete-main-info">
                   <h4 class="athlete-name">{{ athlete.fullName }}</h4>
                   <div class="athlete-badges-row">
+                    <span class="badge badge-official">{{ athlete.sportName || 'Fútbol' }}</span>
                     @if (athlete.subscriptionStatus === 'ACTIVE') {
                       <span class="badge badge-pro-active">⭐ PRO ACTIVO</span>
                     }
@@ -161,7 +162,7 @@
                     <span class="spec-dot">·</span>
                     <span class="spec-age">{{ athlete.age }} años</span>
                     <span class="spec-dot">·</span>
-                    <span class="spec-foot">Pie: {{ athlete.preferredFoot }}</span>
+                    <span class="spec-foot">{{ athlete.lateralityLabel || 'Pierna hábil' }}: {{ athlete.preferredFoot }}</span>
                   </div>
                   @if (athlete.legalVerificationStatus === 'REJECTED') {
                     <div class="legal-rejection-banner">

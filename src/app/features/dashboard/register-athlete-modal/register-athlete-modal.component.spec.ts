@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { RegisterAthleteModalComponent } from './register-athlete-modal.component';
 import { AthleteService } from '../../../core/services/athlete.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { AthleteSummary, ClubDto } from '../../../core/models/athlete.model';
+import { SportDto } from '../../../core/models/sport.model';
 
 describe('RegisterAthleteModalComponent - TS-41 Photo Upload', () => {
   let component: RegisterAthleteModalComponent;
@@ -44,10 +47,43 @@ describe('RegisterAthleteModalComponent - TS-41 Photo Upload', () => {
       profilePhotoUrl: '/uploads/photos/santiago.webp'
     }));
 
+    const mockSports: SportDto[] = [
+      {
+        code: 'FOOTBALL',
+        name: 'Fútbol',
+        lateralityLabel: 'Pierna hábil',
+        displayOrder: 1,
+        positions: [
+          { id: 'f1', name: 'Portero', displayOrder: 1 },
+          { id: 'f2', name: 'Delantero Centro', displayOrder: 10 }
+        ]
+      },
+      {
+        code: 'VOLLEYBALL',
+        name: 'Voleibol',
+        lateralityLabel: 'Perfil hábil',
+        displayOrder: 3,
+        positions: [
+          { id: 'v1', name: 'Levantador (Armador)', displayOrder: 1 },
+          { id: 'v2', name: 'Líbero', displayOrder: 5 }
+        ]
+      }
+    ];
+
+    const sportCatalogMock = {
+      sports: signal<SportDto[]>(mockSports),
+      loadSports: jasmine.createSpy('loadSports').and.returnValue(of(mockSports)),
+      getPositionsForSport: (code?: string | null) =>
+        mockSports.find((s) => s.code === (code || 'FOOTBALL'))?.positions ?? [],
+      getLateralityLabel: (code?: string | null) =>
+        mockSports.find((s) => s.code === (code || 'FOOTBALL'))?.lateralityLabel ?? 'Pierna hábil'
+    };
+
     await TestBed.configureTestingModule({
       imports: [RegisterAthleteModalComponent],
       providers: [
-        { provide: AthleteService, useValue: athleteServiceSpy }
+        { provide: AthleteService, useValue: athleteServiceSpy },
+        { provide: SportCatalogService, useValue: sportCatalogMock }
       ]
     }).compileComponents();
 
@@ -58,8 +94,19 @@ describe('RegisterAthleteModalComponent - TS-41 Photo Upload', () => {
 
   it('should initialize and load clubs', () => {
     expect(component).toBeTruthy();
-    expect(athleteServiceSpy.getClubs).toHaveBeenCalled();
+    expect(athleteServiceSpy.getClubs).toHaveBeenCalledWith('FOOTBALL');
     expect(component.clubs.length).toBe(1);
+    expect(component.lateralityLabel).toBe('Pierna hábil');
+  });
+
+  it('should switch positions, lateralityLabel and clubs when selecting VOLLEYBALL (TS-95)', () => {
+    component.selectSport('VOLLEYBALL');
+
+    expect(component.selectedSportCode).toBe('VOLLEYBALL');
+    expect(component.lateralityLabel).toBe('Perfil hábil');
+    expect(component.positions).toEqual(['Levantador (Armador)', 'Líbero']);
+    expect(component.athleteForm.get('primaryPosition')?.value).toBe('Levantador (Armador)');
+    expect(athleteServiceSpy.getClubs).toHaveBeenCalledWith('VOLLEYBALL');
   });
 
   it('should allow selecting a photo and generating preview', () => {

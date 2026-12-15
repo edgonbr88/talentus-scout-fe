@@ -157,13 +157,46 @@
           </div>
         </div>
 
-        <!-- SECCIÓN 2: PERFIL DE FÚTBOL -->
+        <!-- SECCIÓN 2: PERFIL DEPORTIVO -->
         <div class="section-title">
-          <span>⚽</span>
-          <span>2. Posición y Lateralidad en Cancha</span>
+          <span>🏅</span>
+          <span>2. Disciplina Deportiva, Posición y Lateralidad</span>
         </div>
 
         <div class="form-grid">
+          <div class="form-group col-span-2">
+            <span class="form-label">Disciplina Deportiva *</span>
+            @if (availableSports().length > 0) {
+              <div class="sport-selector-grid" role="group" aria-label="Seleccionar disciplina deportiva">
+                @for (sport of availableSports(); track sport.code) {
+                  <button
+                    type="button"
+                    class="sport-option-btn"
+                    [class.selected]="selectedSportCode === sport.code"
+                    [attr.aria-pressed]="selectedSportCode === sport.code"
+                    (click)="selectSport(sport.code)"
+                  >
+                    {{ sport.name }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <select
+                id="sportCode"
+                class="form-control"
+                formControlName="sportCode"
+                (change)="selectSport($any($event.target).value)"
+              >
+                <option value="FOOTBALL">Fútbol</option>
+                <option value="FUTSAL">Futsal</option>
+                <option value="VOLLEYBALL">Voleibol</option>
+                <option value="BASKETBALL">Básquetbol</option>
+                <option value="BASEBALL">Béisbol</option>
+                <option value="WATER_POLO">Waterpolo</option>
+              </select>
+            }
+          </div>
+
           <div class="form-group">
             <label class="form-label" for="primaryPosition">
               <span>Posición Principal *</span>
@@ -189,7 +222,7 @@
 
           <div class="form-group">
             <label class="form-label" for="preferredFoot">
-              <span>Pierna Hábil *</span>
+              <span>{{ lateralityLabel }} *</span>
             </label>
             <select id="preferredFoot" class="form-control" formControlName="preferredFoot">
               @for (foot of preferredFeet; track foot.value) {

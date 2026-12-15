@@ -379,6 +379,17 @@
   gap: 0.5rem;
 }
 
+.pill-sport-badge {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38BDF8;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .pill-primary-position {
   background: rgba(16, 185, 129, 0.15);
   border: 1px solid var(--color-accent-pitch, #10B981);

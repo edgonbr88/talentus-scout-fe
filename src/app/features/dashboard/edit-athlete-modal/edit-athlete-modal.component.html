@@ -61,6 +61,39 @@
         <!-- SECCIÓN 1: DATOS DEPORTIVOS GENERALES -->
         @if (activeSection === 'GENERAL') {
           <section class="form-section-panel">
+            <div class="field-group">
+              <span class="field-label">Disciplina deportiva</span>
+              @if (availableSports().length > 0) {
+                <div class="sport-selector-grid" role="group" aria-label="Seleccionar disciplina deportiva">
+                  @for (sport of availableSports(); track sport.code) {
+                    <button
+                      type="button"
+                      class="sport-option-btn"
+                      [class.selected]="selectedSportCode === sport.code"
+                      [attr.aria-pressed]="selectedSportCode === sport.code"
+                      (click)="selectSport(sport.code)"
+                    >
+                      {{ sport.name }}
+                    </button>
+                  }
+                </div>
+              } @else {
+                <select
+                  id="edit-sport-code"
+                  formControlName="sportCode"
+                  class="field-control"
+                  (change)="selectSport($any($event.target).value)"
+                >
+                  <option value="FOOTBALL">Fútbol</option>
+                  <option value="FUTSAL">Futsal</option>
+                  <option value="VOLLEYBALL">Voleibol</option>
+                  <option value="BASKETBALL">Básquetbol</option>
+                  <option value="BASEBALL">Béisbol</option>
+                  <option value="WATER_POLO">Waterpolo</option>
+                </select>
+              }
+            </div>
+
             <div class="form-grid-two">
               <div class="field-group">
                 <label for="edit-primary-position" class="field-label">Posición principal</label>
@@ -95,7 +128,7 @@
 
             <div class="form-grid-two">
               <div class="field-group">
-                <label for="edit-preferred-foot" class="field-label">Pierna hábil</label>
+                <label for="edit-preferred-foot" class="field-label">{{ lateralityLabel }}</label>
                 <select id="edit-preferred-foot" formControlName="preferredFoot" class="field-control">
                   @for (foot of preferredFeet; track foot.value) {
                     <option [value]="foot.value">{{ foot.label }}</option>

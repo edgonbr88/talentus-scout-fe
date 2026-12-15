@@ -194,11 +194,43 @@
     <!-- PASO 2: FICHA DEPORTIVA -->
     @if (currentStep === 2) {
       <form [formGroup]="sportsForm" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+        <div class="form-group">
+          <label class="sport-field-label">Disciplina Deportiva *</label>
+          @if (availableSports().length > 0) {
+            <div class="sport-selector-grid" role="group" aria-label="Seleccionar disciplina deportiva">
+              @for (sport of availableSports(); track sport.code) {
+                <button
+                  type="button"
+                  class="sport-option-btn"
+                  [class.selected]="selectedSportCode === sport.code"
+                  [attr.aria-pressed]="selectedSportCode === sport.code"
+                  (click)="selectSport(sport.code)"
+                >
+                  {{ sport.name }}
+                </button>
+              }
+            </div>
+          } @else {
+            <select
+              id="sportCode"
+              formControlName="sportCode"
+              class="form-control"
+              (change)="selectSport($any($event.target).value)"
+            >
+              <option value="FOOTBALL">Fútbol</option>
+              <option value="FUTSAL">Futsal</option>
+              <option value="VOLLEYBALL">Voleibol</option>
+              <option value="BASKETBALL">Básquetbol</option>
+              <option value="BASEBALL">Béisbol</option>
+              <option value="WATER_POLO">Waterpolo</option>
+            </select>
+          }
+        </div>
         <div class="form-row">
           <div class="form-group col-half">
             <label for="primaryPosition">Posición Principal *</label>
             <select id="primaryPosition" formControlName="primaryPosition" class="form-control">
-              @for (pos of positions; track pos) {
+              @for (pos of positions; track pos.value) {
                 <option [value]="pos.value">{{ pos.label }}</option>
               }
             </select>
@@ -207,7 +239,7 @@
             <label for="secondaryPosition">Posición Secundaria (Opcional)</label>
             <select id="secondaryPosition" formControlName="secondaryPosition" class="form-control">
               <option value="">Ninguna / No aplica</option>
-              @for (pos of positions; track pos) {
+              @for (pos of positions; track pos.value) {
                 <option [value]="pos.value">{{ pos.label }}</option>
               }
             </select>
@@ -215,7 +247,7 @@
         </div>
         <div class="form-row">
           <div class="form-group col-half">
-            <label for="preferredFoot">Pie Hábil *</label>
+            <label for="preferredFoot">{{ lateralityLabel }} *</label>
             <select id="preferredFoot" formControlName="preferredFoot" class="form-control">
               <option value="DERECHO">Diestro (Derecho)</option>
               <option value="IZQUIERDO">Zurdo (Izquierdo)</option>
