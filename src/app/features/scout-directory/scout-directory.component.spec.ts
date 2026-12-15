@@ -142,15 +142,13 @@ describe('ScoutDirectoryComponent', () => {
     expect(component.totalElements()).toBe(2);
   });
 
-  it('debe mostrar el buscador de texto en lugar de los chips superiores y conservar el badge de categoría en tarjetas (TS-81)', () => {
+  it('debe mostrar el buscador de texto en lugar de los chips superiores y ocultar el badge de categoría Sub-XX en tarjetas', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelectorAll('.chip-button').length).toBe(0);
     expect(compiled.querySelector('#directorySearchInput')).toBeTruthy();
 
     const categoryBadges = compiled.querySelectorAll('.athlete-bento-card .category-chip');
-    expect(categoryBadges.length).toBe(2);
-    expect(categoryBadges[0].textContent).toContain('Sub-17');
-    expect(categoryBadges[1].textContent).toContain('Sub-20');
+    expect(categoryBadges.length).toBe(0);
   });
 
   it('debe mostrar estatura y peso en tarjetas cuando están disponibles (TS-81)', () => {
