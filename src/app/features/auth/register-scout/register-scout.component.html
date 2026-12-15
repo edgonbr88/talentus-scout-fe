@@ -112,6 +112,33 @@
       </div>
 
       <!-- Fila Doble: Selector de Organización y Rol Deportivo -->
+      <div class="form-group">
+        <div class="sport-label-row">
+          <span class="form-label">Deportes de interés para reclutamiento *</span>
+          <span class="sport-count-hint">{{ selectedSportCodes.length }} seleccionado{{ selectedSportCodes.length === 1 ? '' : 's' }}</span>
+        </div>
+        <div class="sport-chips-grid" role="group" aria-label="Deportes de interés para reclutamiento">
+          @for (sport of availableSports(); track sport.code) {
+            <button
+              type="button"
+              class="sport-chip-btn"
+              [class.selected]="isSportSelected(sport.code)"
+              [attr.aria-pressed]="isSportSelected(sport.code)"
+              (click)="toggleSport(sport.code)"
+            >
+              <span aria-hidden="true">{{ isSportSelected(sport.code) ? '✓' : '+' }}</span>
+              <span>{{ sport.name }}</span>
+            </button>
+          }
+        </div>
+        <span class="input-hint">Tu directorio de talentos se enfocará en las disciplinas que selecciones (puedes modificarlas luego en tu perfil).</span>
+        @if (sportsError) {
+          <div class="form-error" role="alert">
+            <span>{{ sportsError }}</span>
+          </div>
+        }
+      </div>
+
       <div class="form-grid-2">
         <div class="form-group">
           <label for="organizationSelect" class="form-label">Club, academia o afiliación deportiva</label>

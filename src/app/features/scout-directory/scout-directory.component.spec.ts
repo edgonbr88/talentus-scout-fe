@@ -1,16 +1,34 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { ScoutDirectoryComponent } from './scout-directory.component';
 import { ScoutDirectoryService } from '../../core/services/scout-directory.service';
+import { ScoutNetworkService } from '../../core/services/scout-network.service';
+import { SportCatalogService } from '../../core/services/sport-catalog.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { ActivatedRoute } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { PageResponse, ScoutDirectoryAthleteItem } from '../../core/models/scout-directory.model';
+import { SportDto } from '../../core/models/sport.model';
 
 describe('ScoutDirectoryComponent', () => {
   let component: ScoutDirectoryComponent;
   let fixture: ComponentFixture<ScoutDirectoryComponent>;
   let directoryServiceSpy: jasmine.SpyObj<ScoutDirectoryService>;
+  let scoutNetworkServiceSpy: jasmine.SpyObj<ScoutNetworkService>;
+  let authService: AuthService;
+
+  const mockSports: SportDto[] = [
+    {
+      code: 'FOOTBALL', name: 'Fútbol', lateralityLabel: 'Pierna hábil', displayOrder: 1,
+      positions: [{ id: 'p-1', name: 'Delantero Centro', displayOrder: 1 }]
+    },
+    {
+      code: 'BASKETBALL', name: 'Baloncesto', lateralityLabel: 'Perfil hábil', displayOrder: 2,
+      positions: [{ id: 'p-2', name: 'Base (Point Guard)', displayOrder: 1 }]
+    }
+  ];
 
   const mockAthletes: ScoutDirectoryAthleteItem[] = [
     {
@@ -75,16 +93,38 @@ describe('ScoutDirectoryComponent', () => {
     directoryServiceSpy.getDirectory.and.returnValue(of(mockResponse));
     directoryServiceSpy.getAvailableBirthYears.and.returnValue(of([2012, 2011, 2010, 2009, 2008]));
 
+    scoutNetworkServiceSpy = jasmine.createSpyObj('ScoutNetworkService', ['updateMyInterestedSports']);
+    scoutNetworkServiceSpy.updateMyInterestedSports.and.returnValue(of({
+      profilePhotoUrl: null,
+      organizationName: 'Club',
+      scoutRole: 'Scout',
+      showInNetwork: true,
+      showWhatsappInNetwork: true,
+      showEmailInNetwork: true,
+      interestedSportCodes: ['FOOTBALL', 'BASKETBALL'],
+      interestedSportNames: ['Fútbol', 'Baloncesto']
+    }));
+
+    const sportCatalogStub = {
+      sports: signal<SportDto[]>(mockSports),
+      loadSports: () => of(mockSports),
+      getPositionsForSport: (code: string) => mockSports.find((s) => s.code === code)?.positions || [],
+      getLateralityLabel: (code: string) => mockSports.find((s) => s.code === code)?.lateralityLabel || 'Pierna hábil'
+    };
+
     await TestBed.configureTestingModule({
       imports: [ScoutDirectoryComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ScoutDirectoryService, useValue: directoryServiceSpy },
+        { provide: ScoutNetworkService, useValue: scoutNetworkServiceSpy },
+        { provide: SportCatalogService, useValue: sportCatalogStub },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: new Map() } } }
       ]
     }).compileComponents();
 
+    authService = TestBed.inject(AuthService);
     fixture = TestBed.createComponent(ScoutDirectoryComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -349,5 +389,53 @@ describe('ScoutDirectoryComponent', () => {
     component.closeVideoModal();
     fixture.detectChanges();
     expect(compiled.querySelector('.quick-video-dialog')).toBeNull();
+  });
+
+  it('debe ocultar el filtro de deporte para scout mono-deporte y adaptar lateralidad (TS-96)', () => {
+    authService.currentUser.set({
+      id: 'u-scout-1',
+      email: 'bk@scout.test',
+      fullName: 'Scout Baloncesto',
+      role: 'SCOUT' as any,
+      interestedSportCodes: ['BASKETBALL'],
+      interestedSportNames: ['Baloncesto']
+    });
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(component.showSportFilter).toBeFalse();
+    expect(compiled.querySelector('#directorySportFilter')).toBeNull();
+    expect(compiled.querySelector('.active-sport-pill')?.textContent).toContain('Baloncesto');
+    expect(component.lateralityFilterLabel).toBe('Perfil hábil');
+    expect(component.positionOptions.some((p) => p.value === 'Base (Point Guard)')).toBeTrue();
+  });
+
+  it('debe mostrar el filtro de deporte para scout multideporte y actualizar disciplinas desde modal (TS-96)', () => {
+    authService.currentUser.set({
+      id: 'u-scout-2',
+      email: 'multi@scout.test',
+      fullName: 'Scout Multi',
+      role: 'SCOUT' as any,
+      interestedSportCodes: ['FOOTBALL', 'BASKETBALL'],
+      interestedSportNames: ['Fútbol', 'Baloncesto']
+    });
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(component.showSportFilter).toBeTrue();
+    expect(compiled.querySelector('#directorySportFilter')).toBeTruthy();
+
+    directoryServiceSpy.getDirectory.calls.reset();
+    component.onSportChange('BASKETBALL');
+    expect(directoryServiceSpy.getDirectory).toHaveBeenCalledWith(jasmine.objectContaining({
+      sportCode: 'BASKETBALL',
+      page: 0
+    }));
+
+    component.openSportsModal();
+    expect(component.isSportsModalOpen()).toBeTrue();
+    component.saveScoutSports();
+    expect(scoutNetworkServiceSpy.updateMyInterestedSports).toHaveBeenCalledWith(['FOOTBALL', 'BASKETBALL']);
+    expect(component.isSportsModalOpen()).toBeFalse();
   });
 });

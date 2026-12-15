@@ -17,4 +17,6 @@ export interface User {
   isProfileCompleted?: boolean;
   bulkImportEnabled?: boolean;
   organizationName?: string;
+  interestedSportCodes?: string[];
+  interestedSportNames?: string[];
 }

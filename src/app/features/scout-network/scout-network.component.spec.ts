@@ -4,8 +4,10 @@ import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { ScoutNetworkComponent } from './scout-network.component';
 import { ScoutNetworkService } from '../../core/services/scout-network.service';
+import { SportCatalogService } from '../../core/services/sport-catalog.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageResponse } from '../../core/models/scout-directory.model';
+import { SportDto } from '../../core/models/sport.model';
 import {
   ScoutNetworkFiltersResponse,
   ScoutNetworkItem,
@@ -117,11 +119,20 @@ describe('ScoutNetworkComponent (TS-85)', () => {
       })
     };
 
+    const sportCatalogStub = {
+      sports: signal<SportDto[]>([
+        { code: 'FOOTBALL', name: 'Fútbol', lateralityLabel: 'Pierna hábil', displayOrder: 1, positions: [] },
+        { code: 'BASKETBALL', name: 'Baloncesto', lateralityLabel: 'Perfil hábil', displayOrder: 2, positions: [] }
+      ]),
+      loadSports: () => of([])
+    };
+
     await TestBed.configureTestingModule({
       imports: [ScoutNetworkComponent],
       providers: [
         provideRouter([]),
         { provide: ScoutNetworkService, useValue: networkServiceSpy },
+        { provide: SportCatalogService, useValue: sportCatalogStub },
         { provide: AuthService, useValue: authServiceStub }
       ]
     }).compileComponents();
@@ -185,8 +196,25 @@ describe('ScoutNetworkComponent (TS-85)', () => {
     component.saveNetworkSettings();
 
     expect(networkServiceSpy.updateMyNetworkSettings).toHaveBeenCalledWith(jasmine.objectContaining({
-      showWhatsappInNetwork: false
+      showWhatsappInNetwork: false,
+      interestedSportCodes: ['FOOTBALL']
     }));
     expect(component.settingsSuccess()).toContain('guardadas');
+  });
+
+  it('debe filtrar la red de scouts por deporte y exigir >= 1 deporte al guardar (TS-96)', () => {
+    networkServiceSpy.getNetwork.calls.reset();
+    component.onSportChange('BASKETBALL');
+    expect(networkServiceSpy.getNetwork).toHaveBeenCalledWith(jasmine.objectContaining({
+      sportCode: 'BASKETBALL',
+      page: 0
+    }));
+
+    component.openSettingsModal();
+    component.editInterestedSportCodes.set([]);
+    networkServiceSpy.updateMyNetworkSettings.calls.reset();
+    component.saveNetworkSettings();
+    expect(networkServiceSpy.updateMyNetworkSettings).not.toHaveBeenCalled();
+    expect(component.settingsError()).toContain('al menos un deporte');
   });
 });

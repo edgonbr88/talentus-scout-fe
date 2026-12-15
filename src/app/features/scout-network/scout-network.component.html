@@ -55,6 +55,19 @@
 
       <div class="filter-controls">
         <select
+          id="networkSportSelect"
+          class="filter-select"
+          [ngModel]="selectedSport()"
+          (ngModelChange)="onSportChange($event)"
+          aria-label="Filtrar por deporte"
+        >
+          <option value="">Todos los deportes</option>
+          @for (sport of availableSports(); track sport.code) {
+            <option [value]="sport.code">{{ sport.name }}</option>
+          }
+        </select>
+
+        <select
           id="networkOrgSelect"
           class="filter-select"
           [ngModel]="selectedOrganization()"
@@ -175,6 +188,9 @@
             </div>
 
             <div class="card-meta-row">
+              @for (sportName of item.interestedSportNames || []; track sportName) {
+                <span class="meta-pill sport-meta-pill">{{ sportName }}</span>
+              }
               @if (item.country || item.state) {
                 <span class="meta-pill">
                   📍 {{ item.state ? (item.state + ', ') : '' }}{{ item.country || '' }}
@@ -324,6 +340,27 @@
                   <small>Los colegas acreditados podrán escribirte desde su cliente de correo.</small>
                 </span>
               </label>
+            </div>
+
+            <!-- Deportes de Interés -->
+            <div class="sports-settings-block">
+              <div class="sports-settings-header">
+                <strong>Deportes de interés *</strong>
+                <small>Define qué disciplinas ves en tu Directorio de Talentos y cuáles se muestran en tu perfil de red.</small>
+              </div>
+              <div class="sports-chips-row" role="group" aria-label="Seleccionar deportes de interés">
+                @for (sport of availableSports(); track sport.code) {
+                  <button
+                    type="button"
+                    class="sport-toggle-chip"
+                    [class.active]="editInterestedSportCodes().includes(sport.code)"
+                    [attr.aria-pressed]="editInterestedSportCodes().includes(sport.code)"
+                    (click)="toggleEditSport(sport.code)"
+                  >
+                    {{ sport.name }}
+                  </button>
+                }
+              </div>
             </div>
 
             <!-- Ubicación y LinkedIn -->

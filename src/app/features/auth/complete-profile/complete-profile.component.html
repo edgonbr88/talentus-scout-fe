@@ -82,6 +82,27 @@
       <!-- CAMPOS CONDICIONALES PARA SCOUT -->
       @if (selectedRole === 'SCOUT') {
         <div class="form-group">
+          <span class="form-label">Deportes de interés para reclutamiento *</span>
+          <div class="sport-chips-grid" role="group" aria-label="Deportes de interés del scout">
+            @for (sport of availableSports(); track sport.code) {
+              <button
+                type="button"
+                class="sport-chip-btn"
+                [class.selected]="isSportSelected(sport.code)"
+                [attr.aria-pressed]="isSportSelected(sport.code)"
+                (click)="toggleSport(sport.code)"
+              >
+                <span aria-hidden="true">{{ isSportSelected(sport.code) ? '✓' : '+' }}</span>
+                <span>{{ sport.name }}</span>
+              </button>
+            }
+          </div>
+          @if (sportsError) {
+            <div class="form-error"><span>{{ sportsError }}</span></div>
+          }
+        </div>
+
+        <div class="form-group">
           <label for="organizationName" class="form-label">Nombre de la Organización, Club o Agencia</label>
           <input
             id="organizationName"

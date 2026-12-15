@@ -1258,3 +1258,34 @@
     grid-template-columns: 1fr;
   }
 }
+
+.sport-scope-select { min-width: 160px; max-width: 220px; }
+.active-sport-pill {
+  display: inline-flex; align-items: center; padding: 7px 12px; border-radius: var(--radius-sm);
+  background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.btn-edit-sports {
+  padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border);
+  background: var(--color-surface); color: var(--color-text-main); font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.btn-edit-sports:hover, .btn-edit-sports:focus-visible { border-color: var(--color-accent-pitch); color: var(--color-accent-pitch); }
+.sport-tag { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+.sports-modal-dialog {
+  margin: auto; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); width: 100%; max-width: 520px; max-height: calc(100dvh - 2rem);
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
+}
+.sports-modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.sports-modal-desc { margin: 0; font-size: 13px; color: var(--color-text-muted); line-height: 1.45; }
+.sports-chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.sport-modal-chip {
+  padding: 8px 14px; border-radius: 9999px; border: 1px solid var(--color-border);
+  background: var(--color-bg-base); color: var(--color-text-muted); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.sport-modal-chip.active {
+  background: rgba(16, 185, 129, 0.18); border-color: var(--color-accent-pitch); color: #34d399;
+}
+.sport-modal-chip:focus-visible { outline: 2px solid var(--color-accent-pitch); outline-offset: 2px; }

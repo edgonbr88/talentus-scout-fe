@@ -238,7 +238,9 @@ export class AuthService {
           rejectionReason: profile.rejectionReason,
           isProfileCompleted: profile.isProfileCompleted ?? true,
           bulkImportEnabled: profile.bulkImportEnabled ?? false,
-          organizationName: profile.organizationName
+          organizationName: profile.organizationName,
+          interestedSportCodes: profile.interestedSportCodes ?? [],
+          interestedSportNames: profile.interestedSportNames ?? []
         });
       }),
       catchError((err) => {

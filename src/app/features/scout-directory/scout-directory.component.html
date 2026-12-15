@@ -9,7 +9,7 @@
         </div>
         <h1 class="header-title">Directorio Oficial de Talentos</h1>
         <p class="header-desc">
-          Exploración táctica y técnica de futbolistas juveniles acreditados. Filtra por categoría federada, posición y
+          Exploración táctica y técnica de atletas juveniles acreditados. Filtra por disciplina, categoría federada, posición y
           disponibilidad audiovisual.
         </p>
       </div>
@@ -70,6 +70,30 @@
       </div>
 
       <div class="filter-actions-toggle">
+        @if (showSportFilter) {
+        <select
+          id="directorySportFilter"
+          class="filter-select sport-scope-select"
+          [ngModel]="selectedSport()"
+          (ngModelChange)="onSportChange($event)"
+          aria-label="Filtrar por disciplina deportiva">
+          <option value="">{{ isAdmin() ? 'Todos los deportes' : 'Mis deportes' }}</option>
+          @for (sport of scoutInterestedSports; track sport.code) {
+          <option [value]="sport.code">{{ sport.name }}</option>
+          }
+        </select>
+        } @else if (!isAdmin() && scoutInterestedSports.length === 1) {
+        <span class="active-sport-pill" title="Disciplina activa en tu radar">
+          Disciplina: {{ scoutInterestedSports[0].name }}
+        </span>
+        }
+
+        @if (!isAdmin()) {
+        <button type="button" class="btn-edit-sports" (click)="openSportsModal()" title="Gestionar mis deportes de interés">
+          Mis deportes
+        </button>
+        }
+
         <button type="button" class="btn-toggle-filters" [class.active]="showAdvancedFilters()"
           (click)="toggleAdvancedFilters()">
           <span class="icon">⚙️</span>
@@ -99,7 +123,7 @@
         </div>
 
         <div class="filter-group">
-          <label for="footFilter" class="filter-label">Perfil / Pierna hábil</label>
+          <label for="footFilter" class="filter-label">{{ lateralityFilterLabel }}</label>
           <select id="footFilter" class="filter-select" [(ngModel)]="selectedFoot" (change)="onFilterChange()">
             @for (foot of footOptions; track foot.value) {
             <option [value]="foot.value">{{ foot.label }}</option>
@@ -312,7 +336,7 @@
             <span class="metric-value">{{ athlete.birthYear }}</span>
           </div>
           <div class="metric-item">
-            <span class="metric-label">Pierna</span>
+            <span class="metric-label">{{ athlete.lateralityLabel || 'Pierna hábil' }}</span>
             <span class="metric-value">{{ athlete.preferredFoot }}</span>
           </div>
           <div class="metric-item">
@@ -321,8 +345,11 @@
           </div>
         </div>
 
-        <!-- Tags adicionales (Procedencia / Pasaporte / Biometría Certificada) -->
+        <!-- Tags adicionales (Disciplina / Procedencia / Pasaporte / Biometría Certificada) -->
         <div class="card-tags">
+          <span class="tag-badge sport-tag" title="Disciplina deportiva del atleta">
+            {{ athlete.sportName || 'Fútbol' }}
+          </span>
           <span class="tag-badge country-tag" [title]="'País de residencia legal del atleta: ' + (athlete.residenceCountry || 'Venezuela')">
             📍 {{ athlete.residenceCountry || 'Venezuela' }}
           </span>
@@ -494,6 +521,52 @@
           (click)="closeVideoModal()">
           Ver ficha y trayectoria completa →
         </a>
+      </footer>
+    </div>
+  </div>
+  }
+
+  @if (isSportsModalOpen()) {
+  <div class="modal-backdrop" (click)="closeSportsModal()" role="dialog" aria-modal="true" aria-label="Mis deportes de interés">
+    <div class="sports-modal-dialog" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <div class="modal-title-box">
+          <span class="modal-tag">ALCANCE DE SCOUTING</span>
+          <h3 class="modal-athlete-name">Mis deportes de interés</h3>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="closeSportsModal()" aria-label="Cerrar selector de deportes">
+          ✕
+        </button>
+      </header>
+      <div class="sports-modal-body">
+        <p class="sports-modal-desc">
+          Elige las disciplinas que evalúas. Tu directorio se adaptará en vivo con atletas, posiciones y lateralidad de estos deportes.
+        </p>
+        <div class="sports-chip-list" role="group" aria-label="Seleccionar deportes de interés">
+          @for (sport of availableSports(); track sport.code) {
+          <button
+            type="button"
+            class="sport-modal-chip"
+            [class.active]="editingSportCodes().includes(sport.code)"
+            [attr.aria-pressed]="editingSportCodes().includes(sport.code)"
+            (click)="toggleEditSport(sport.code)">
+            {{ sport.name }}
+          </button>
+          }
+        </div>
+        @if (sportsModalError()) {
+        <div class="modal-download-feedback feedback-error" role="alert">
+          {{ sportsModalError() }}
+        </div>
+        }
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeSportsModal()" [disabled]="isSavingSports()">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" (click)="saveScoutSports()" [disabled]="isSavingSports()">
+          {{ isSavingSports() ? 'Guardando...' : 'Guardar disciplinas' }}
+        </button>
       </footer>
     </div>
   </div>

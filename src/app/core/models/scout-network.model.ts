@@ -16,6 +16,8 @@ export interface ScoutNetworkItem {
   sameClubAsViewer: boolean;
   whatsappAvailable: boolean;
   emailAvailable: boolean;
+  interestedSportCodes?: string[];
+  interestedSportNames?: string[];
   createdAt: string;
 }
 
@@ -38,6 +40,7 @@ export interface ScoutNetworkQueryParams {
   clubId?: string | null;
   organizationName?: string | null;
   country?: string | null;
+  sportCode?: string | null;
   sameClubOnly?: boolean;
   includeSelf?: boolean;
   page: number;
@@ -61,6 +64,8 @@ export interface ScoutNetworkSettings {
   showInNetwork: boolean;
   showWhatsappInNetwork: boolean;
   showEmailInNetwork: boolean;
+  interestedSportCodes?: string[];
+  interestedSportNames?: string[];
 }
 
 export interface UpdateScoutNetworkSettingsRequest {
@@ -70,6 +75,7 @@ export interface UpdateScoutNetworkSettingsRequest {
   linkedinUrl?: string | null;
   country?: string | null;
   state?: string | null;
+  interestedSportCodes?: string[];
 }
 
 export interface ScoutPhotoResponse {
