@@ -15,6 +15,21 @@
       </div>
 
       <div class="header-actions">
+        <div class="template-sport-picker">
+          <label for="templateSportSelect" class="template-sport-label">Disciplina:</label>
+          <select id="templateSportSelect" class="template-sport-select" [(ngModel)]="selectedTemplateSport" aria-label="Seleccionar disciplina para plantilla">
+            @for (sport of availableSports(); track sport.code) {
+              <option [value]="sport.code">{{ sport.name }}</option>
+            } @empty {
+              <option value="FOOTBALL">Fútbol</option>
+              <option value="FUTSAL">Futsal</option>
+              <option value="VOLLEYBALL">Voleibol</option>
+              <option value="BASKETBALL">Básquetbol</option>
+              <option value="BASEBALL">Béisbol</option>
+              <option value="WATER_POLO">Waterpolo</option>
+            }
+          </select>
+        </div>
         <button type="button" (click)="downloadTemplate('xlsx')" class="btn-template">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
@@ -140,7 +155,7 @@
                 <span>Instrucciones para sincronizar Google Sheets:</span>
               </h3>
               <ul class="instructions-list">
-                <li><span>•</span> La primera hoja del libro debe incluir las 17 columnas de la plantilla oficial.</li>
+                <li><span>•</span> La primera hoja del libro debe incluir las columnas de la plantilla oficial (18 columnas con <code>deporte</code> y <code>pierna_o_perfil_habil</code>, o formato anterior de 17 columnas con fútbol por defecto).</li>
                 <li><span>•</span> Asegúrate de que la hoja tenga permisos de acceso para cualquier usuario con el enlace (Modo Lector) o compártela con la cuenta de servicio oficial de Talentus Scout.</li>
               </ul>
             </div>
@@ -267,8 +282,23 @@
               </fieldset>
 
               <fieldset class="form-section-fieldset">
-                <legend class="form-section-legend">2. Perfil Futbolístico</legend>
+                <legend class="form-section-legend">2. Perfil Deportivo</legend>
                 <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="indSportCode" class="form-label">Disciplina deportiva *</label>
+                    <select id="indSportCode" class="form-control" formControlName="sportCode" (change)="onIndividualSportChange()">
+                      @for (sport of availableSports(); track sport.code) {
+                        <option [value]="sport.code">{{ sport.name }}</option>
+                      } @empty {
+                        <option value="FOOTBALL">Fútbol</option>
+                        <option value="FUTSAL">Futsal</option>
+                        <option value="VOLLEYBALL">Voleibol</option>
+                        <option value="BASKETBALL">Básquetbol</option>
+                        <option value="BASEBALL">Béisbol</option>
+                        <option value="WATER_POLO">Waterpolo</option>
+                      }
+                    </select>
+                  </div>
                   <div class="form-group">
                     <label for="indPosicionPrincipal" class="form-label">Posición principal *</label>
                     <select id="indPosicionPrincipal" class="form-control" formControlName="posicionPrincipal">
@@ -291,7 +321,7 @@
                     </select>
                   </div>
                   <div class="form-group">
-                    <label for="indPieDominante" class="form-label">Pie dominante</label>
+                    <label for="indPieDominante" class="form-label">{{ individualLateralityLabel }}</label>
                     <select id="indPieDominante" class="form-control" formControlName="pieDominante">
                       @for (foot of footOptions; track foot) {
                         <option [value]="foot">{{ foot }}</option>
