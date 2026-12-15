@@ -347,6 +347,74 @@
   gap: 6px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sport-filter-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sport-filter-select {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-main);
+  padding: 8px 32px 8px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 170px;
+  max-width: 100%;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sport-filter-select:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.sport-filter-select:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.sport-filter-select option {
+  background: #0E1526;
+  color: var(--color-text-main);
+}
+
+.club-sports-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  max-width: 100%;
+}
+
+.club-sport-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #34D399;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 /* TABLA DE CLUBES */
 .table-container {
   background: var(--color-surface);
@@ -716,13 +784,15 @@ input:disabled + .switch-slider {
 }
 
 .modal-dialog {
+  display: flex;
+  flex-direction: column;
   background: #0E1526;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
   animation: modalEnter 0.25s ease-out;
 }
@@ -741,8 +811,9 @@ input:disabled + .switch-slider {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 24px;
+  padding: 20px 24px;
   border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
 }
 
 .modal-title-group {
@@ -774,6 +845,66 @@ input:disabled + .switch-slider {
 
 .modal-body {
   padding: 24px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.sport-selector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sport-selector-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #34D399;
+}
+
+.sport-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sport-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.sport-toggle-chip:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--color-text-main);
+}
+
+.sport-toggle-chip:focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+}
+
+.sport-toggle-chip.selected {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10B981;
+  color: #ECFDF5;
+}
+
+.sport-toggle-check {
+  font-size: 12px;
+  font-weight: 800;
+  color: inherit;
 }
 
 .modal-error-banner {
@@ -1004,9 +1135,10 @@ input:disabled + .switch-slider {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  padding: 20px 24px;
+  padding: 16px 24px;
   border-top: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.01);
+  background: rgba(255, 255, 255, 0.02);
+  flex-shrink: 0;
 }
 
 /* RESPONSIVE */

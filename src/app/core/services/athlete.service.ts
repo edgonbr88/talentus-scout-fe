@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AthleteSummary, CreateAthleteRequest, UpdateAthleteRequest, ClubDto, PublicAthleteResponse } from '../models/athlete.model';
 import { TutorRadarMetricsResponse } from '../models/scout-contact.model';
@@ -18,8 +18,12 @@ export class AthleteService {
     return this.http.put<AthleteSummary>(`/api/v1/athletes/${athleteId}`, request);
   }
 
-  getClubs(): Observable<ClubDto[]> {
-    return this.http.get<ClubDto[]>('/api/v1/clubs');
+  getClubs(sportCode?: string): Observable<ClubDto[]> {
+    let params = new HttpParams();
+    if (sportCode && sportCode.trim() && sportCode !== 'ALL') {
+      params = params.set('sportCode', sportCode.trim());
+    }
+    return this.http.get<ClubDto[]>('/api/v1/clubs', { params });
   }
 
   getMyAthletes(): Observable<AthleteSummary[]> {

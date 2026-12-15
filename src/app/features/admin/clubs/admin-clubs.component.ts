@@ -1,9 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { AdminHeaderComponent } from '../../../shared/components/admin-header/admin-header.component';
 import { AdminClubService } from '../../../core/services/admin-club.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import {
   AdminClub,
   ClubStats,
@@ -13,12 +13,18 @@ import {
 
 @Component({
     selector: 'app-admin-clubs',
-    imports: [CommonModule, FormsModule, RouterLink, AdminHeaderComponent],
+    imports: [CommonModule, FormsModule, AdminHeaderComponent],
     templateUrl: './admin-clubs.component.html',
     styleUrls: ['./admin-clubs.component.css']
 })
-export class AdminClubsComponent implements OnInit {
+export class AdminClubsComponent implements OnInit, OnDestroy {
   private adminClubService = inject(AdminClubService);
+  private sportCatalogService = inject(SportCatalogService);
+  private document = inject(DOCUMENT);
+  private platformId = inject(PLATFORM_ID);
+
+  // Catálogo multideporte
+  readonly availableSports = this.sportCatalogService.sports;
 
   // Estados Reactivos con Signals
   readonly clubs = signal<AdminClub[]>([]);
@@ -36,6 +42,7 @@ export class AdminClubsComponent implements OnInit {
   // Filtros y Búsqueda
   searchQuery = '';
   readonly currentFilter = signal<'ALL' | 'VERIFIED' | 'PENDING_VERIFICATION'>('ALL');
+  readonly selectedSportFilter = signal<string>('ALL');
 
   // Paginación
   currentPage = 0;
@@ -56,6 +63,7 @@ export class AdminClubsComponent implements OnInit {
   formCountry = 'Venezuela';
   formLogoUrl = '';
   formVerifiedOfficial = false;
+  readonly formSportCodes = signal<string[]>(['FOOTBALL']);
   selectedLogoFile: File | null = null;
   readonly logoPreview = signal<string | null>(null);
   readonly formError = signal<string | null>(null);
@@ -65,8 +73,22 @@ export class AdminClubsComponent implements OnInit {
   readonly clubToDelete = signal<AdminClub | null>(null);
 
   ngOnInit(): void {
+    this.sportCatalogService.loadSports().subscribe();
     this.loadStats();
     this.loadClubs();
+  }
+
+  ngOnDestroy(): void {
+    this.setBodyScrollLocked(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.isEditModalOpen() && !this.isProcessing()) {
+      this.closeEditModal();
+    } else if (this.isDeleteModalOpen() && !this.isProcessing()) {
+      this.closeDeleteModal();
+    }
   }
 
   loadStats(): void {
@@ -80,18 +102,22 @@ export class AdminClubsComponent implements OnInit {
     this.isLoading.set(true);
     this.currentPage = page;
 
-    this.adminClubService.getClubs(this.searchQuery, this.currentFilter(), this.currentPage, this.pageSize).subscribe({
-      next: (pageData) => {
-        this.clubs.set(pageData.content);
-        this.totalElements.set(pageData.totalElements);
-        this.totalPages.set(pageData.totalPages);
-        this.isLoading.set(false);
-      },
-      error: (err) => {
-        this.isLoading.set(false);
-        this.showFeedback('error', 'Error al cargar los clubes: ' + (err.error?.message || err.message));
-      }
-    });
+    const sportParam = this.selectedSportFilter() !== 'ALL' ? this.selectedSportFilter() : undefined;
+
+    this.adminClubService
+      .getClubs(this.searchQuery, this.currentFilter(), this.currentPage, this.pageSize, sportParam)
+      .subscribe({
+        next: (pageData) => {
+          this.clubs.set(pageData.content);
+          this.totalElements.set(pageData.totalElements);
+          this.totalPages.set(pageData.totalPages);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          this.showFeedback('error', 'Error al cargar los clubes: ' + (err.error?.message || err.message));
+        }
+      });
   }
 
   onSearchChange(): void {
@@ -101,6 +127,40 @@ export class AdminClubsComponent implements OnInit {
   setFilter(filter: 'ALL' | 'VERIFIED' | 'PENDING_VERIFICATION'): void {
     this.currentFilter.set(filter);
     this.loadClubs(0);
+  }
+
+  onSportFilterChange(sportCode: string): void {
+    this.selectedSportFilter.set(sportCode || 'ALL');
+    this.loadClubs(0);
+  }
+
+  toggleFormSport(code: string): void {
+    this.formSportCodes.update((current) => {
+      if (current.includes(code)) {
+        return current.filter((c) => c !== code);
+      }
+      const ordered = this.availableSports()
+        .map((s) => s.code)
+        .filter((c) => c === code || current.includes(c));
+      return ordered.length > 0 ? ordered : [...current, code];
+    });
+    if (this.formSportCodes().length > 0 && this.formError()?.includes('disciplina deportiva')) {
+      this.formError.set(null);
+    }
+  }
+
+  isFormSportSelected(code: string): boolean {
+    return this.formSportCodes().includes(code);
+  }
+
+  getClubSportLabels(club: AdminClub): string[] {
+    if (club.sportNames && club.sportNames.length > 0) {
+      return club.sportNames;
+    }
+    if (club.sportCodes && club.sportCodes.length > 0) {
+      return club.sportCodes.map((code) => this.sportCatalogService.getSportName(code));
+    }
+    return ['Fútbol'];
   }
 
   // Toggle de Verificación Oficial en 1 Clic
@@ -138,10 +198,12 @@ export class AdminClubsComponent implements OnInit {
     this.formCountry = 'Venezuela';
     this.formLogoUrl = '';
     this.formVerifiedOfficial = true; // Por defecto true al ser creado por admin
+    this.formSportCodes.set(['FOOTBALL']);
     this.selectedLogoFile = null;
     this.logoPreview.set(null);
     this.formError.set(null);
     this.isEditModalOpen.set(true);
+    this.setBodyScrollLocked(true);
   }
 
   // Apertura de Modal Editar
@@ -154,16 +216,21 @@ export class AdminClubsComponent implements OnInit {
     this.formCountry = club.country || 'Venezuela';
     this.formLogoUrl = club.logoUrl || '';
     this.formVerifiedOfficial = club.verifiedOfficial;
+    this.formSportCodes.set(
+      club.sportCodes && club.sportCodes.length > 0 ? [...club.sportCodes] : ['FOOTBALL']
+    );
     this.selectedLogoFile = null;
     this.logoPreview.set(club.logoUrl || null);
     this.formError.set(null);
     this.isEditModalOpen.set(true);
+    this.setBodyScrollLocked(true);
   }
 
   closeEditModal(): void {
     this.isEditModalOpen.set(false);
     this.editingClub.set(null);
     this.selectedLogoFile = null;
+    this.setBodyScrollLocked(false);
   }
 
   onLogoFileSelected(event: Event): void {
@@ -198,6 +265,10 @@ export class AdminClubsComponent implements OnInit {
       this.formError.set('La ciudad y el estado son campos obligatorios.');
       return;
     }
+    if (this.formSportCodes().length === 0) {
+      this.formError.set('Debe seleccionar al menos una disciplina deportiva.');
+      return;
+    }
 
     this.isProcessing.set(true);
     this.formError.set(null);
@@ -213,7 +284,8 @@ export class AdminClubsComponent implements OnInit {
         state: this.formState.trim(),
         country: this.formCountry.trim() || 'Venezuela',
         logoUrl: this.formLogoUrl.trim() || undefined,
-        verifiedOfficial: this.formVerifiedOfficial
+        verifiedOfficial: this.formVerifiedOfficial,
+        sportCodes: [...this.formSportCodes()]
       };
 
       this.adminClubService.updateClub(club.id, payload).subscribe({
@@ -238,7 +310,8 @@ export class AdminClubsComponent implements OnInit {
         state: this.formState.trim(),
         country: this.formCountry.trim() || 'Venezuela',
         logoUrl: this.formLogoUrl.trim() || undefined,
-        verifiedOfficial: this.formVerifiedOfficial
+        verifiedOfficial: this.formVerifiedOfficial,
+        sportCodes: [...this.formSportCodes()]
       };
 
       this.adminClubService.createClub(payload).subscribe({
@@ -282,11 +355,20 @@ export class AdminClubsComponent implements OnInit {
   openDeleteModal(club: AdminClub): void {
     this.clubToDelete.set(club);
     this.isDeleteModalOpen.set(true);
+    this.setBodyScrollLocked(true);
   }
 
   closeDeleteModal(): void {
     this.isDeleteModalOpen.set(false);
     this.clubToDelete.set(null);
+    this.setBodyScrollLocked(false);
+  }
+
+  private setBodyScrollLocked(locked: boolean): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.document.body.style.overflow = locked ? 'hidden' : '';
   }
 
   confirmDelete(): void {

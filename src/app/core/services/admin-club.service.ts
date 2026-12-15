@@ -16,7 +16,7 @@ export class AdminClubService {
   private http = inject(HttpClient);
   private readonly baseUrl = '/api/v1/admin/clubs';
 
-  getClubs(search?: string, status?: string, page = 0, size = 20): Observable<AdminClubPage> {
+  getClubs(search?: string, status?: string, page = 0, size = 20, sportCode?: string): Observable<AdminClubPage> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
@@ -26,6 +26,9 @@ export class AdminClubService {
     }
     if (status && status !== 'ALL') {
       params = params.set('status', status);
+    }
+    if (sportCode && sportCode !== 'ALL') {
+      params = params.set('sportCode', sportCode);
     }
 
     return this.http.get<AdminClubPage>(this.baseUrl, { params });
