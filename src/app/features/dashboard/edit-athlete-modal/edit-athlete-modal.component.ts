@@ -10,6 +10,7 @@ import {
   Validators
 } from '@angular/forms';
 import { AthleteService } from '../../../core/services/athlete.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { AthleteSummary, ClubDto, UpdateAthleteRequest } from '../../../core/models/athlete.model';
 
 export type EditAthleteSection = 'GENERAL' | 'SOCIAL_LINKS';
@@ -83,6 +84,9 @@ function otherLabelRequiresUrlValidator(group: AbstractControl): ValidationError
 export class EditAthleteModalComponent implements OnInit, OnChanges {
   private fb = inject(FormBuilder);
   private athleteService = inject(AthleteService);
+  private sportCatalogService = inject(SportCatalogService);
+
+  readonly availableSports = this.sportCatalogService.sports;
 
   @Input({ required: true }) athlete!: AthleteSummary;
   @Input() initialSection: EditAthleteSection = 'GENERAL';
@@ -97,7 +101,7 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
   isSubmitting = false;
   errorMessage: string | null = null;
 
-  readonly positions = [
+  private readonly defaultFootballPositions = [
     'Portero',
     'Defensa Central',
     'Lateral Derecho',
@@ -110,6 +114,21 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
     'Delantero Centro'
   ];
 
+  get selectedSportCode(): string {
+    return this.editForm.get('sportCode')?.value || this.athlete?.sportCode || 'FOOTBALL';
+  }
+
+  get positions(): string[] {
+    const catalogPositions = this.sportCatalogService
+      .getPositionsForSport(this.selectedSportCode)
+      .map((p) => p.name);
+    return catalogPositions.length > 0 ? catalogPositions : this.defaultFootballPositions;
+  }
+
+  get lateralityLabel(): string {
+    return this.sportCatalogService.getLateralityLabel(this.selectedSportCode);
+  }
+
   readonly preferredFeet = [
     { value: 'DERECHO', label: 'Diestro (Derecho)' },
     { value: 'IZQUIERDO', label: 'Zurdo (Izquierdo)' },
@@ -118,6 +137,7 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
 
   readonly editForm: FormGroup = this.fb.group(
     {
+      sportCode: ['FOOTBALL', [Validators.required]],
       primaryPosition: ['', [Validators.required, Validators.maxLength(50)]],
       secondaryPosition: ['', [Validators.maxLength(50)]],
       preferredFoot: ['DERECHO', [Validators.required, Validators.maxLength(20)]],
@@ -160,8 +180,9 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.activeSection = this.initialSection || 'GENERAL';
+    this.sportCatalogService.loadSports().subscribe();
     this.populateFormFromAthlete();
-    this.loadClubs();
+    this.loadClubs(this.selectedSportCode);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -170,7 +191,25 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
     }
     if (changes['athlete'] && !changes['athlete'].firstChange) {
       this.populateFormFromAthlete();
+      this.loadClubs(this.selectedSportCode);
     }
+  }
+
+  selectSport(sportCode: string): void {
+    if (!sportCode || this.selectedSportCode === sportCode) {
+      return;
+    }
+    this.editForm.patchValue({ sportCode });
+    const nextPositions = this.positions;
+    const currentPrimary = this.editForm.get('primaryPosition')?.value;
+    if (!nextPositions.includes(currentPrimary)) {
+      this.editForm.patchValue({ primaryPosition: nextPositions[0] || '' });
+    }
+    const currentSecondary = this.editForm.get('secondaryPosition')?.value;
+    if (currentSecondary && !nextPositions.includes(currentSecondary)) {
+      this.editForm.patchValue({ secondaryPosition: '' });
+    }
+    this.loadClubs(sportCode);
   }
 
   setSection(section: EditAthleteSection): void {
@@ -178,9 +217,9 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
     this.errorMessage = null;
   }
 
-  loadClubs(): void {
+  loadClubs(sportCode?: string): void {
     this.isLoadingClubs = true;
-    this.athleteService.getClubs().subscribe({
+    this.athleteService.getClubs(sportCode).subscribe({
       next: (clubs) => {
         this.clubs = clubs || [];
         this.isLoadingClubs = false;
@@ -199,6 +238,7 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
 
     this.editForm.patchValue(
       {
+        sportCode: this.athlete.sportCode || 'FOOTBALL',
         primaryPosition: this.athlete.primaryPosition || '',
         secondaryPosition: this.athlete.secondaryPosition || '',
         preferredFoot: normalizedFoot,
@@ -304,6 +344,7 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
     const raw = this.editForm.getRawValue();
 
     const payload: UpdateAthleteRequest = {
+      sportCode: String(raw.sportCode || this.athlete.sportCode || 'FOOTBALL').trim(),
       primaryPosition: String(raw.primaryPosition || '').trim(),
       secondaryPosition: String(raw.secondaryPosition || '').trim(),
       preferredFoot: String(raw.preferredFoot || '').trim(),

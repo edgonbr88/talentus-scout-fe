@@ -5,6 +5,9 @@ export interface AthleteSummary {
   fullName: string;
   birthDate: string;
   age: number;
+  sportCode?: string;
+  sportName?: string;
+  lateralityLabel?: string;
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
@@ -45,6 +48,7 @@ export interface PublicSocialLinks {
 }
 
 export interface UpdateAthleteRequest {
+  sportCode?: string;
   primaryPosition?: string;
   secondaryPosition?: string;
   preferredFoot?: string;
@@ -113,6 +117,9 @@ export interface PublicAthleteResponse {
   age: number;
   birthDate: string;
   gender: string;
+  sportCode?: string;
+  sportName?: string;
+  lateralityLabel?: string;
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
@@ -134,6 +141,7 @@ export interface CreateAthleteRequest {
   lastName: string;
   birthDate: string;
   gender?: string;
+  sportCode?: string;
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;

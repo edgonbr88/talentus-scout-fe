@@ -464,3 +464,41 @@ label {
     flex-direction: column-reverse;
   }
 }
+
+/* Selector multideporte (TS-95) */
+.sport-selector-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sport-option-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sport-option-btn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #f8fafc;
+}
+
+.sport-option-btn:focus-visible {
+  outline: none;
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+.sport-option-btn.selected {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #10b981;
+  color: #ecfdf5;
+}

@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { AthleteTermsModalComponent } from './athlete-terms-modal/athlete-terms-modal.component';
 
@@ -12,10 +13,13 @@ import { AthleteTermsModalComponent } from './athlete-terms-modal/athlete-terms-
     templateUrl: './register-athlete.component.html',
     styleUrl: './register-athlete.component.css'
 })
-export class RegisterAthleteComponent {
+export class RegisterAthleteComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private sportCatalogService = inject(SportCatalogService);
   private router = inject(Router);
+
+  readonly availableSports = this.sportCatalogService.sports;
 
   currentStep: 1 | 2 = 1;
   isLoading = false;
@@ -34,18 +38,33 @@ export class RegisterAthleteComponent {
   idDocumentFile: File | null = null;
   selfieFile: File | null = null;
 
-  positions = [
-    { value: 'PORTERO', label: 'Portero (Arquero)' },
-    { value: 'DEFENSA_CENTRAL', label: 'Defensa Central' },
-    { value: 'LATERAL_DERECHO', label: 'Lateral Derecho' },
-    { value: 'LATERAL_IZQUIERDO', label: 'Lateral Izquierdo' },
-    { value: 'PIVOTE_DEFENSIVO', label: 'Pivote Defensivo (MCD)' },
-    { value: 'MEDIOCENTRO', label: 'Mediocentro (MC)' },
-    { value: 'MEDIOCENTRO_OFENSIVO', label: 'Mediocentro Ofensivo (MCO)' },
-    { value: 'EXTREMO_DERECHO', label: 'Extremo Derecho' },
-    { value: 'EXTREMO_IZQUIERDO', label: 'Extremo Izquierdo' },
-    { value: 'DELANTERO', label: 'Delantero Centro' }
+  private readonly defaultFootballPositions = [
+    { value: 'Portero', label: 'Portero' },
+    { value: 'Defensa Central', label: 'Defensa Central' },
+    { value: 'Lateral Derecho', label: 'Lateral Derecho' },
+    { value: 'Lateral Izquierdo', label: 'Lateral Izquierdo' },
+    { value: 'Mediocampista Defensivo', label: 'Mediocampista Defensivo' },
+    { value: 'Mediocampista Central', label: 'Mediocampista Central' },
+    { value: 'Mediocampista Ofensivo', label: 'Mediocampista Ofensivo' },
+    { value: 'Extremo Derecho', label: 'Extremo Derecho' },
+    { value: 'Extremo Izquierdo', label: 'Extremo Izquierdo' },
+    { value: 'Delantero Centro', label: 'Delantero Centro' }
   ];
+
+  get selectedSportCode(): string {
+    return this.sportsForm.get('sportCode')?.value || 'FOOTBALL';
+  }
+
+  get positions(): { value: string; label: string }[] {
+    const catalogPositions = this.sportCatalogService
+      .getPositionsForSport(this.selectedSportCode)
+      .map((p) => ({ value: p.name, label: p.name }));
+    return catalogPositions.length > 0 ? catalogPositions : this.defaultFootballPositions;
+  }
+
+  get lateralityLabel(): string {
+    return this.sportCatalogService.getLateralityLabel(this.selectedSportCode);
+  }
 
   accountForm: FormGroup = this.fb.group({
     fullName: ['', [Validators.required, Validators.maxLength(150)]],
@@ -58,7 +77,8 @@ export class RegisterAthleteComponent {
   });
 
   sportsForm: FormGroup = this.fb.group({
-    primaryPosition: ['DELANTERO', [Validators.required]],
+    sportCode: ['FOOTBALL', [Validators.required]],
+    primaryPosition: ['Delantero Centro', [Validators.required]],
     secondaryPosition: [''],
     preferredFoot: ['DERECHO', [Validators.required]],
     gender: ['MALE', [Validators.required]],
@@ -70,6 +90,23 @@ export class RegisterAthleteComponent {
     idDocumentType: ['V'],
     idDocumentNumber: ['']
   });
+
+  ngOnInit(): void {
+    this.sportCatalogService.loadSports().subscribe();
+  }
+
+  selectSport(sportCode: string): void {
+    if (!sportCode || this.selectedSportCode === sportCode) {
+      return;
+    }
+    this.sportsForm.patchValue({ sportCode });
+    const nextPositions = this.positions.map((p) => p.value);
+    const currentPrimary = this.sportsForm.get('primaryPosition')?.value;
+    if (!nextPositions.includes(currentPrimary)) {
+      this.sportsForm.patchValue({ primaryPosition: nextPositions[0] || '' });
+    }
+    this.sportsForm.patchValue({ secondaryPosition: '' });
+  }
 
   onBirthDateChange(): void {
     const value = this.accountForm.get('birthDate')?.value;
@@ -171,6 +208,7 @@ export class RegisterAthleteComponent {
     formData.append('acceptTerms', String(acc.acceptTerms));
     formData.append('acceptInstitutionalDiffusion', String(acc.acceptInstitutionalDiffusion));
 
+    formData.append('sportCode', spt.sportCode || 'FOOTBALL');
     formData.append('primaryPosition', spt.primaryPosition);
     if (spt.secondaryPosition) formData.append('secondaryPosition', spt.secondaryPosition);
     formData.append('preferredFoot', spt.preferredFoot);

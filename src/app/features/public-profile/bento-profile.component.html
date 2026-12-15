@@ -102,6 +102,7 @@
               <h1 class="athlete-name">{{ a.fullName }}</h1>
 
               <div class="positions-row">
+                <span class="pill-sport-badge">{{ a.sportName || 'Fútbol' }}</span>
                 <span class="pill-primary-position">{{ a.primaryPosition }}</span>
                 @if (a.secondaryPosition) {
                   <span class="pill-secondary-position">{{ a.secondaryPosition }}</span>
@@ -114,7 +115,7 @@
                   <span class="spec-value">{{ a.age }} años</span>
                 </div>
                 <div class="spec-item">
-                  <span class="spec-label">Pie Hábil</span>
+                  <span class="spec-label">{{ a.lateralityLabel || 'Pierna hábil' }}</span>
                   <span class="spec-value">{{ a.preferredFoot }}</span>
                 </div>
                 <div class="spec-item">

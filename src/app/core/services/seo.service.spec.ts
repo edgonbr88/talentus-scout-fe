@@ -50,7 +50,7 @@ describe('SeoService', () => {
     expect(titleService.getTitle()).toContain('Delantero Centro');
 
     const ogTitle = metaService.getTag('property="og:title"');
-    expect(ogTitle?.content).toContain('Gabriel Pérez — Delantero Centro');
+    expect(ogTitle?.content).toContain('Gabriel Pérez — Fútbol • Delantero Centro');
 
     const ogImage = metaService.getTag('property="og:image"');
     expect(ogImage?.content).toBe('https://cdn.talentus.app/photos/gabriel.jpg');
@@ -60,5 +60,19 @@ describe('SeoService', () => {
 
     const twitterCard = metaService.getTag('name="twitter:card"');
     expect(twitterCard?.content).toBe('summary_large_image');
+  });
+
+  it('should include athlete sportName in title, description and Open Graph tags (TS-95)', () => {
+    service.setAthleteProfileMeta({
+      ...mockAthlete,
+      sportCode: 'VOLLEYBALL',
+      sportName: 'Voleibol',
+      lateralityLabel: 'Perfil hábil',
+      primaryPosition: 'Líbero'
+    });
+
+    expect(titleService.getTitle()).toContain('Voleibol • Líbero');
+    expect(metaService.getTag('property="og:title"')?.content).toContain('Voleibol • Líbero');
+    expect(metaService.getTag('property="og:description"')?.content).toContain('Voleibol');
   });
 });

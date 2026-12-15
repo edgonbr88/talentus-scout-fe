@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
 
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AthleteService } from '../../../core/services/athlete.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { AthleteSummary, ClubDto, CreateAthleteRequest } from '../../../core/models/athlete.model';
 
 @Component({
@@ -171,6 +172,44 @@ import { AthleteSummary, ClubDto, CreateAthleteRequest } from '../../../core/mod
     .form-error {
       font-size: 11.5px;
       color: #f87171;
+    }
+
+    .sport-selector-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sport-option-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9999px;
+      background: #020617;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .sport-option-btn:hover {
+      border-color: #64748b;
+      color: #f8fafc;
+    }
+
+    .sport-option-btn:focus-visible {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+
+    .sport-option-btn.selected {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #10b981;
+      color: #ecfdf5;
     }
 
     .legal-notice {
@@ -463,7 +502,7 @@ export class RegisterAthleteModalComponent implements OnInit {
   photoUploadErrorMessage: string | null = null;
   isRetryingPhoto = false;
 
-  readonly positions = [
+  private readonly defaultFootballPositions = [
     'Portero',
     'Defensa Central',
     'Lateral Derecho',
@@ -475,6 +514,24 @@ export class RegisterAthleteModalComponent implements OnInit {
     'Extremo Izquierdo',
     'Delantero Centro'
   ];
+
+  private sportCatalogService = inject(SportCatalogService);
+  readonly availableSports = this.sportCatalogService.sports;
+
+  get selectedSportCode(): string {
+    return this.athleteForm.get('sportCode')?.value || 'FOOTBALL';
+  }
+
+  get positions(): string[] {
+    const catalogPositions = this.sportCatalogService
+      .getPositionsForSport(this.selectedSportCode)
+      .map((p) => p.name);
+    return catalogPositions.length > 0 ? catalogPositions : this.defaultFootballPositions;
+  }
+
+  get lateralityLabel(): string {
+    return this.sportCatalogService.getLateralityLabel(this.selectedSportCode);
+  }
 
   readonly preferredFeet = [
     { value: 'DERECHO', label: 'Diestro (Derecho)' },
@@ -496,6 +553,7 @@ export class RegisterAthleteModalComponent implements OnInit {
     lastName: ['', [Validators.required, Validators.maxLength(100)]],
     birthDate: ['', [Validators.required]],
     gender: ['MALE', [Validators.required]],
+    sportCode: ['FOOTBALL', [Validators.required]],
     primaryPosition: ['Delantero Centro', [Validators.required]],
     secondaryPosition: [''],
     preferredFoot: ['DERECHO', [Validators.required]],
@@ -520,8 +578,23 @@ export class RegisterAthleteModalComponent implements OnInit {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     this.maxBirthDate = yesterday.toISOString().split('T')[0];
-    this.loadClubs();
+    this.sportCatalogService.loadSports().subscribe();
+    this.loadClubs(this.selectedSportCode);
     this.setupClubSelectionListener();
+  }
+
+  selectSport(sportCode: string): void {
+    if (!sportCode || this.selectedSportCode === sportCode) {
+      return;
+    }
+    this.athleteForm.patchValue({ sportCode });
+    const nextPositions = this.positions;
+    const currentPrimary = this.athleteForm.get('primaryPosition')?.value;
+    if (!nextPositions.includes(currentPrimary)) {
+      this.athleteForm.patchValue({ primaryPosition: nextPositions[0] || '' });
+    }
+    this.athleteForm.patchValue({ secondaryPosition: '' });
+    this.loadClubs(sportCode);
   }
 
   private setupClubSelectionListener(): void {
@@ -553,11 +626,15 @@ export class RegisterAthleteModalComponent implements OnInit {
     });
   }
 
-  loadClubs(): void {
+  loadClubs(sportCode?: string): void {
     this.isLoadingClubs = true;
-    this.athleteService.getClubs().subscribe({
+    this.athleteService.getClubs(sportCode).subscribe({
       next: (clubs) => {
         this.clubs = clubs || [];
+        const selectedClub = this.athleteForm.get('currentClubId')?.value;
+        if (selectedClub && selectedClub !== 'OTHER' && !this.clubs.some((c) => c.id === selectedClub)) {
+          this.athleteForm.patchValue({ currentClubId: '' });
+        }
         this.isLoadingClubs = false;
       },
       error: () => {
@@ -688,6 +765,7 @@ export class RegisterAthleteModalComponent implements OnInit {
       lastName: raw.lastName.trim(),
       birthDate: raw.birthDate,
       gender: raw.gender,
+      sportCode: raw.sportCode || 'FOOTBALL',
       primaryPosition: raw.primaryPosition,
       secondaryPosition: raw.secondaryPosition ? raw.secondaryPosition.trim() : undefined,
       preferredFoot: raw.preferredFoot,

@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { EditAthleteModalComponent } from './edit-athlete-modal.component';
 import { AthleteService } from '../../../core/services/athlete.service';
+import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { AthleteSummary } from '../../../core/models/athlete.model';
+import { SportDto } from '../../../core/models/sport.model';
 
 describe('EditAthleteModalComponent (TS-86)', () => {
   let component: EditAthleteModalComponent;
@@ -50,9 +53,43 @@ describe('EditAthleteModalComponent (TS-86)', () => {
       } as AthleteSummary)
     );
 
+    const mockSports: SportDto[] = [
+      {
+        code: 'FOOTBALL',
+        name: 'Fútbol',
+        lateralityLabel: 'Pierna hábil',
+        displayOrder: 1,
+        positions: [
+          { id: 'f1', name: 'Mediocampista Ofensivo', displayOrder: 7 },
+          { id: 'f2', name: 'Extremo Derecho', displayOrder: 8 }
+        ]
+      },
+      {
+        code: 'BASEBALL',
+        name: 'Béisbol',
+        lateralityLabel: 'Perfil hábil',
+        displayOrder: 5,
+        positions: [
+          { id: 'b1', name: 'Campocorto (Shortstop)', displayOrder: 6 }
+        ]
+      }
+    ];
+
+    const sportCatalogMock = {
+      sports: signal<SportDto[]>(mockSports),
+      loadSports: jasmine.createSpy('loadSports').and.returnValue(of(mockSports)),
+      getPositionsForSport: (code?: string | null) =>
+        mockSports.find((s) => s.code === (code || 'FOOTBALL'))?.positions ?? [],
+      getLateralityLabel: (code?: string | null) =>
+        mockSports.find((s) => s.code === (code || 'FOOTBALL'))?.lateralityLabel ?? 'Pierna hábil'
+    };
+
     await TestBed.configureTestingModule({
       imports: [EditAthleteModalComponent],
-      providers: [{ provide: AthleteService, useValue: athleteServiceSpy }]
+      providers: [
+        { provide: AthleteService, useValue: athleteServiceSpy },
+        { provide: SportCatalogService, useValue: sportCatalogMock }
+      ]
     }).compileComponents();
   });
 
