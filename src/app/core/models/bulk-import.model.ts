@@ -27,6 +27,7 @@ export interface BulkImportJobResponse {
 
 export interface GoogleSheetImportRequest {
   sheetUrlOrId: string;
+  defaultSportCode?: string | null;
 }
 
 export interface TutorActivationRequest {
@@ -48,6 +49,7 @@ export interface ScoutIndividualAthleteRequest {
   cedulaIdentidadAtleta?: string | null;
   fechaNacimiento: string;
   genero?: string | null;
+  sportCode?: string | null;
   posicionPrincipal: string;
   posicionSecundaria?: string | null;
   pieDominante?: string | null;

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { BulkImportService } from '../../core/services/bulk-import.service';
+import { SportCatalogService } from '../../core/services/sport-catalog.service';
 import { AuthService } from '../../core/auth/auth.service';
 import {
   BulkImportJobResponse,
@@ -22,8 +23,12 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private authService = inject(AuthService);
+  private sportCatalogService = inject(SportCatalogService);
+
+  readonly availableSports = this.sportCatalogService.sports;
 
   activeTab: 'file' | 'google' | 'individual' = 'file';
+  selectedTemplateSport: string = 'FOOTBALL';
   selectedFile: File | null = null;
   googleSheetUrl: string = '';
   isUploading: boolean = false;
@@ -40,12 +45,12 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
   individualError: string | null = null;
 
   readonly genderOptions = ['Masculino', 'Femenino'];
-  readonly positionOptions = [
+  private readonly defaultFootballPositions = [
     'Portero',
     'Defensa Central',
     'Lateral Derecho',
     'Lateral Izquierdo',
-    'Pivote Defensivo',
+    'Mediocampista Defensivo',
     'Mediocampista Central',
     'Mediocampista Ofensivo',
     'Extremo Derecho',
@@ -61,16 +66,40 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
     this.individualForm = this.buildIndividualForm();
   }
 
+  get positionOptions(): string[] {
+    const sportCode = this.individualForm?.get('sportCode')?.value || 'FOOTBALL';
+    const positions = this.sportCatalogService.getPositionsForSport(sportCode);
+    return positions.length > 0 ? positions.map((p) => p.name) : this.defaultFootballPositions;
+  }
+
+  get individualLateralityLabel(): string {
+    const sportCode = this.individualForm?.get('sportCode')?.value || 'FOOTBALL';
+    return this.sportCatalogService.getLateralityLabel(sportCode);
+  }
+
   get assignedClubName(): string {
     return this.authService.currentUser()?.organizationName || 'Asignado automáticamente desde tu perfil';
   }
 
   ngOnInit(): void {
+    this.sportCatalogService.loadSports().subscribe();
+    const userSports = this.authService.currentUser()?.interestedSportCodes;
+    if (userSports && userSports.length > 0) {
+      this.selectedTemplateSport = userSports[0];
+      this.individualForm.patchValue({ sportCode: userSports[0] });
+    }
     const initialTab = this.route.snapshot?.queryParamMap?.get('tab');
     if (initialTab === 'individual' || initialTab === 'google' || initialTab === 'file') {
       this.activeTab = initialTab;
     }
     this.loadRecentJobs();
+  }
+
+  onIndividualSportChange(): void {
+    this.individualForm.patchValue({
+      posicionPrincipal: '',
+      posicionSecundaria: ''
+    });
   }
 
   ngOnDestroy(): void {
@@ -94,6 +123,7 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
       genero: ['Masculino', [Validators.required]],
       alturaCm: [null, [Validators.min(90), Validators.max(230)]],
       pesoKg: [null, [Validators.min(20), Validators.max(150)]],
+      sportCode: ['FOOTBALL', [Validators.required]],
       posicionPrincipal: ['', [Validators.required]],
       posicionSecundaria: [''],
       pieDominante: ['Derecho', [Validators.required]],
@@ -124,6 +154,7 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
       cedulaIdentidadAtleta: raw.cedulaIdentidadAtleta?.trim() || null,
       fechaNacimiento: raw.fechaNacimiento,
       genero: raw.genero,
+      sportCode: raw.sportCode || 'FOOTBALL',
       posicionPrincipal: raw.posicionPrincipal,
       posicionSecundaria: raw.posicionSecundaria || null,
       pieDominante: raw.pieDominante,
@@ -143,6 +174,7 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
         this.individualSuccess = res;
         this.individualForm.reset({
           genero: 'Masculino',
+          sportCode: this.selectedTemplateSport || 'FOOTBALL',
           pieDominante: 'Derecho',
           nacionalidad: 'Venezuela',
           posicionPrincipal: '',
@@ -167,6 +199,7 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
     this.individualError = null;
     this.individualForm.reset({
       genero: 'Masculino',
+      sportCode: this.selectedTemplateSport || 'FOOTBALL',
       pieDominante: 'Derecho',
       nacionalidad: 'Venezuela',
       posicionPrincipal: '',
@@ -214,12 +247,13 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
   }
 
   downloadTemplate(format: 'xlsx' | 'csv'): void {
-    this.bulkImportService.downloadTemplate(format).subscribe({
+    const sport = this.selectedTemplateSport || 'FOOTBALL';
+    this.bulkImportService.downloadTemplate(format, sport).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `plantilla_carga_atletas.${format}`;
+        a.download = `plantilla_carga_atletas_${sport.toLowerCase()}.${format}`;
         a.click();
         window.URL.revokeObjectURL(url);
       },
@@ -238,7 +272,7 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
     this.isUploading = true;
     this.errorMessage = null;
 
-    this.bulkImportService.uploadFile(this.selectedFile).subscribe({
+    this.bulkImportService.uploadFile(this.selectedFile, this.selectedTemplateSport).subscribe({
       next: (job) => {
         this.isUploading = false;
         this.activeJob = job;
@@ -262,7 +296,7 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
     this.isUploading = true;
     this.errorMessage = null;
 
-    this.bulkImportService.importGoogleSheet(this.googleSheetUrl.trim()).subscribe({
+    this.bulkImportService.importGoogleSheet(this.googleSheetUrl.trim(), this.selectedTemplateSport).subscribe({
       next: (job) => {
         this.isUploading = false;
         this.activeJob = job;

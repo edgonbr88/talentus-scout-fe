@@ -1,11 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { ScoutBulkImportComponent } from './scout-bulk-import.component';
 import { BulkImportService } from '../../core/services/bulk-import.service';
+import { SportCatalogService } from '../../core/services/sport-catalog.service';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { BulkImportJobResponse } from '../../core/models/bulk-import.model';
+import { SportDto } from '../../core/models/sport.model';
 
 describe('ScoutBulkImportComponent', () => {
   let component: ScoutBulkImportComponent;
@@ -74,12 +77,30 @@ describe('ScoutBulkImportComponent', () => {
     bulkImportServiceSpy.downloadTemplate.and.returnValue(of(new Blob(['dummy content'], { type: 'text/csv' })));
     bulkImportServiceSpy.downloadErrorReport.and.returnValue(of(new Blob(['dummy report'], { type: 'text/csv' })));
 
+    const mockSports: SportDto[] = [
+      {
+        code: 'FOOTBALL', name: 'Fútbol', lateralityLabel: 'Pierna hábil', displayOrder: 1,
+        positions: [{ id: 'p-fb', name: 'Delantero Centro', displayOrder: 1 }]
+      },
+      {
+        code: 'BASEBALL', name: 'Béisbol', lateralityLabel: 'Perfil hábil', displayOrder: 5,
+        positions: [{ id: 'p-bb', name: 'Lanzador (Pitcher)', displayOrder: 1 }]
+      }
+    ];
+    const sportCatalogStub = {
+      sports: signal<SportDto[]>(mockSports),
+      loadSports: () => of(mockSports),
+      getPositionsForSport: (code: string) => mockSports.find((s) => s.code === code)?.positions || [],
+      getLateralityLabel: (code: string) => mockSports.find((s) => s.code === code)?.lateralityLabel || 'Pierna hábil'
+    };
+
     await TestBed.configureTestingModule({
       imports: [ScoutBulkImportComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: BulkImportService, useValue: bulkImportServiceSpy },
+        { provide: SportCatalogService, useValue: sportCatalogStub },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: new Map() } } }
       ]
     }).compileComponents();
@@ -290,5 +311,20 @@ describe('ScoutBulkImportComponent', () => {
     expect(component.isSubmittingIndividual).toBeFalse();
     expect(component.individualSuccess).toBeNull();
     expect(component.individualError).toContain('ya se encuentra registrado');
+  });
+
+  it('debe descargar plantilla específica por deporte y adaptar formulario individual (TS-97)', () => {
+    spyOn(window.URL, 'createObjectURL').and.returnValue('blob:dummy');
+    spyOn(window.URL, 'revokeObjectURL').and.stub();
+
+    component.selectedTemplateSport = 'BASEBALL';
+    component.downloadTemplate('xlsx');
+    expect(bulkImportServiceSpy.downloadTemplate).toHaveBeenCalledWith('xlsx', 'BASEBALL');
+
+    component.setTab('individual');
+    component.individualForm.patchValue({ sportCode: 'BASEBALL' });
+    component.onIndividualSportChange();
+    expect(component.positionOptions).toContain('Lanzador (Pitcher)');
+    expect(component.individualLateralityLabel).toBe('Perfil hábil');
   });
 });

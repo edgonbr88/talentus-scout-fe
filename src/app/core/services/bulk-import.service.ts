@@ -20,14 +20,20 @@ export class BulkImportService {
 
   constructor(private http: HttpClient) {}
 
-  uploadFile(file: File): Observable<BulkImportJobResponse> {
+  uploadFile(file: File, sportCode?: string | null): Observable<BulkImportJobResponse> {
     const formData = new FormData();
     formData.append('file', file);
+    if (sportCode) {
+      formData.append('sportCode', sportCode);
+    }
     return this.http.post<BulkImportJobResponse>(`${this.apiUrl}/upload`, formData);
   }
 
-  importGoogleSheet(sheetUrlOrId: string): Observable<BulkImportJobResponse> {
-    const payload: GoogleSheetImportRequest = { sheetUrlOrId };
+  importGoogleSheet(sheetUrlOrId: string, defaultSportCode?: string | null): Observable<BulkImportJobResponse> {
+    const payload: GoogleSheetImportRequest = {
+      sheetUrlOrId,
+      ...(defaultSportCode ? { defaultSportCode } : {})
+    };
     return this.http.post<BulkImportJobResponse>(`${this.apiUrl}/google-sheet`, payload);
   }
 
@@ -43,8 +49,11 @@ export class BulkImportService {
     return this.http.get<BulkImportJobResponse[]>(`${this.apiUrl}/jobs`);
   }
 
-  downloadTemplate(format: 'xlsx' | 'csv' = 'xlsx'): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/template?format=${format}`, {
+  downloadTemplate(format: 'xlsx' | 'csv' = 'xlsx', sportCode?: string | null): Observable<Blob> {
+    const query = sportCode
+      ? `format=${format}&sportCode=${encodeURIComponent(sportCode)}`
+      : `format=${format}`;
+    return this.http.get(`${this.apiUrl}/template?${query}`, {
       responseType: 'blob'
     });
   }
