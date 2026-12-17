@@ -28,7 +28,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center center;
   z-index: 0;
   pointer-events: none;
 }
@@ -94,10 +94,58 @@
 .hero-description {
   font-size: 17px;
   color: #E2E8F0;
-  margin-bottom: 36px;
+  margin-bottom: 24px;
   max-width: 72ch;
   line-height: 1.6;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.hero-sports-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-bottom: 32px;
+  padding: 6px;
+  background-color: rgba(10, 15, 29, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.sport-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #CBD5E1;
+  font-family: var(--font-family-base, 'Inter', sans-serif);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.sport-pill-btn:hover {
+  color: #F8FAFC;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sport-pill-btn:focus-visible {
+  outline: 2px solid #38BDF8;
+  outline-offset: 2px;
+}
+
+.sport-pill-btn.active {
+  background-color: #10B981;
+  color: #06131E;
+  border-color: #34D399;
+  font-weight: 700;
 }
 
 .hero-actions {
@@ -235,21 +283,70 @@
 .card-icon-wrapper.pitch {
   background-color: rgba(16, 185, 129, 0.15);
   border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34D399;
 }
 
 .card-icon-wrapper.legal {
   background-color: rgba(99, 102, 241, 0.15);
   border: 1px solid rgba(99, 102, 241, 0.3);
+  color: #818CF8;
 }
 
 .card-icon-wrapper.video {
   background-color: rgba(56, 189, 248, 0.15);
   border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38BDF8;
 }
 
 .card-icon-wrapper.gold {
   background-color: rgba(245, 158, 11, 0.15);
   border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #FBBF24;
+}
+
+.bento-card {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.bento-sport-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.bento-sport-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(10, 15, 29, 0.55);
+  color: #94A3B8;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.bento-sport-tab:hover {
+  color: #F8FAFC;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.bento-sport-tab:focus-visible {
+  outline: 2px solid #38BDF8;
+  outline-offset: 2px;
+}
+
+.bento-sport-tab.active {
+  background-color: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #34D399;
 }
 
 .card-header-group {
@@ -261,7 +358,7 @@
 }
 
 .card-preview-box {
-  margin-top: 20px;
+  margin-top: 14px;
   background-color: #0E1527;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -271,6 +368,7 @@
 .mock-athlete-preview {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 14px;
 }
 
@@ -285,12 +383,34 @@
   font-weight: 700;
   color: white;
   font-size: 14px;
+  flex-shrink: 0;
+}
+
+.mock-avatar.accent-teal {
+  background: linear-gradient(135deg, #14B8A6, #0F766E);
+}
+
+.mock-avatar.accent-sky {
+  background: linear-gradient(135deg, #0EA5E9, #0369A1);
+}
+
+.mock-avatar.accent-amber {
+  background: linear-gradient(135deg, #F59E0B, #B45309);
 }
 
 .mock-details {
-  flex: 1;
+  flex: 1 1 200px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 3px;
+}
+
+.mock-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .mock-name {
@@ -299,9 +419,38 @@
   font-size: 14px;
 }
 
-.mock-club {
+.mock-sport-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7DD3FC;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mock-cat-chip {
   font-size: 12px;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.mock-club {
+  font-size: 12.5px;
   color: var(--color-text-muted);
+}
+
+.mock-metrics-line {
+  font-size: 12px;
+  color: #34D399;
+  font-weight: 600;
+}
+
+.mock-verified-badge {
+  flex-shrink: 0;
 }
 
 .scout-portal-card {
@@ -528,7 +677,7 @@
     display: none;
   }
   .hero-bg-media {
-    background: url('/assets/videos/hero-soccer-poster.webp') center bottom / cover no-repeat;
+    background: url('/assets/videos/hero-multisport-poster.webp') center center / cover no-repeat;
   }
 }
 

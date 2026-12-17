@@ -16,7 +16,7 @@ export class BrandLogoComponent {
   @Input() theme: BrandLogoTheme = 'color';
   @Input() height: number | string = 40;
   @Input() width: number | string = 'auto';
-  @Input() altText: string = 'Talentus Scout — Radar Oficial del Fútbol Juvenil';
+  @Input() altText: string = 'Talentus Scout — Radar Oficial del Talento Deportivo Juvenil';
   @Input() clickable: boolean = false;
   @Input() customClass: string = '';
 

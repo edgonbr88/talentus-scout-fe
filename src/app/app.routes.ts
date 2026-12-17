@@ -14,7 +14,7 @@ export const routes: Routes = [
   {
     path: '',
     component: LandingComponent,
-    title: 'Talentus Scout — Radar Oficial del Fútbol Juvenil'
+    title: 'Talentus Scout — Radar Oficial del Talento Deportivo Juvenil'
   },
   {
     path: 'login',

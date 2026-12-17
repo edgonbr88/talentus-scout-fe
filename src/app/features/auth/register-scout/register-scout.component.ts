@@ -50,7 +50,7 @@ export class RegisterScoutComponent implements OnInit {
   readonly scoutRoles = [
     'Reclutador Oficial',
     'Director Deportivo',
-    'Agente FIFA',
+    'Agente Deportivo / Intermediario Oficial',
     'Entrenador Principal',
     'Analista de Rendimiento',
     'Otro'

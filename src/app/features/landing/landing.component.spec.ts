@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LandingComponent } from './landing.component';
 import { provideRouter } from '@angular/router';
 
-describe('LandingComponent (TS-25)', () => {
+describe('LandingComponent (TS-25 / TS-98)', () => {
   let component: LandingComponent;
   let fixture: ComponentFixture<LandingComponent>;
 
@@ -21,30 +21,30 @@ describe('LandingComponent (TS-25)', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the hero background video with proper attributes and poster', () => {
+  it('should render the multisport hero background video with proper attributes and poster', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const video = compiled.querySelector('.hero-bg-video') as HTMLVideoElement;
     expect(video).toBeTruthy();
-    expect(video.getAttribute('poster')).toContain('assets/videos/hero-soccer-poster.webp');
+    expect(video.getAttribute('poster')).toContain('assets/videos/hero-multisport-poster.webp');
     expect(video.hasAttribute('autoplay')).toBeTrue();
     expect(video.hasAttribute('muted')).toBeTrue();
     expect(video.hasAttribute('loop')).toBeTrue();
     expect(video.hasAttribute('playsinline')).toBeTrue();
   });
 
-  it('should contain sources for both WebM and MP4 video formats', () => {
+  it('should contain sources for both multisport WebM and MP4 video formats', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const sources = compiled.querySelectorAll('.hero-bg-video source');
     expect(sources.length).toBe(2);
 
     const webmSrc = sources[0].getAttribute('src');
     const webmType = sources[0].getAttribute('type');
-    expect(webmSrc).toContain('assets/videos/hero-soccer-loop.webm');
+    expect(webmSrc).toContain('assets/videos/hero-multisport-loop.webm');
     expect(webmType).toBe('video/webm');
 
     const mp4Src = sources[1].getAttribute('src');
     const mp4Type = sources[1].getAttribute('type');
-    expect(mp4Src).toContain('assets/videos/hero-soccer-loop.mp4');
+    expect(mp4Src).toContain('assets/videos/hero-multisport-loop.mp4');
     expect(mp4Type).toBe('video/mp4');
   });
 
@@ -54,16 +54,43 @@ describe('LandingComponent (TS-25)', () => {
     expect(overlay).toBeTruthy();
   });
 
-  it('should display the approved motivational motto', () => {
+  it('should display the multisport headline, motivational motto, and all 6 supported disciplines', () => {
     const compiled = fixture.nativeElement as HTMLElement;
+    const title = compiled.querySelector('.hero-title');
+    expect(title?.textContent).toContain('El Radar Oficial del Talento Deportivo Juvenil');
+
     const motto = compiled.querySelector('.hero-motto');
     expect(motto).toBeTruthy();
-    expect(motto?.textContent).toContain('Tu disciplina en la cancha, visible para los mejores scouts.');
+    expect(motto?.textContent).toContain('Tu disciplina en la cancha, pista o piscina, visible para los mejores scouts.');
+
+    const sportPills = Array.from(compiled.querySelectorAll('.hero-sports-strip .sport-pill-btn')).map(
+      (el) => el.textContent?.trim()
+    );
+    expect(sportPills).toEqual(['Fútbol', 'Futsal', 'Voleibol', 'Básquetbol', 'Béisbol', 'Waterpolo']);
   });
 
-  it('should not contain the acronym LOPNNA in visible text', () => {
+  it('should switch the interactive Bento athlete preview when selecting another discipline', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.mock-name')?.textContent?.trim()).toBe('Gabriel Pérez');
+
+    const volleyballBtn = Array.from(compiled.querySelectorAll('.hero-sports-strip .sport-pill-btn'))
+      .find((el) => el.textContent?.trim() === 'Voleibol') as HTMLButtonElement;
+    expect(volleyballBtn).toBeTruthy();
+
+    volleyballBtn.click();
+    fixture.detectChanges();
+
+    expect(component.selectedSportCode()).toBe('VOLLEYBALL');
+    expect(compiled.querySelector('.mock-name')?.textContent?.trim()).toBe('Sofía Rojas');
+    expect(compiled.querySelector('.mock-sport-chip')?.textContent?.trim()).toBe('Voleibol');
+    expect(compiled.querySelector('.mock-club')?.textContent).toContain('Mano hábil');
+  });
+
+  it('should not contain the acronym LOPNNA or exclusive football-only hero copy in visible text', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).not.toContain('LOPNNA');
+    expect(compiled.textContent).not.toContain('Talento Futbolístico Juvenil');
+    expect(compiled.textContent).not.toContain('academias de fútbol');
   });
 
   describe('Official Community and Contact Channels (TS-57)', () => {

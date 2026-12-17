@@ -17,7 +17,7 @@ export interface AdminNavModule {
 export class AdminHeaderComponent {
   @Input({ required: true }) title!: string;
   @Input({ required: true }) subtitle!: string;
-  @Input() badgeText = 'SALVAGUARDA LOPNNA & FIFA';
+  @Input() badgeText = 'SALVAGUARDA LOPNNA Y FEDERATIVA';
 
   readonly navModules: AdminNavModule[] = [
     { label: 'Auditoría Scouts', icon: '🕵️‍♂️', route: '/admin/scouts' },

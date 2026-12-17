@@ -47,7 +47,12 @@ describe('AppComponent', () => {
     const emailLink = compiled.querySelector('.footer-channels a[href="mailto:contacto@talentusscout.com"]') as HTMLAnchorElement;
     expect(emailLink).toBeTruthy();
 
+    const footerCopy = compiled.querySelector('.footer-copy');
+    expect(footerCopy?.textContent).toContain('Plataforma Multideporte');
+    expect(footerCopy?.textContent).toContain('Waterpolo');
+
     const legalCol = compiled.querySelector('.footer-legal');
     expect(legalCol?.textContent).toContain('LOPNNA Art. 65');
+    expect(legalCol?.textContent).toContain('Normativas Federativas de Menores');
   });
 });

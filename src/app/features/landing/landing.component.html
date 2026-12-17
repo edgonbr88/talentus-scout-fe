@@ -1,11 +1,11 @@
 <main class="landing-page">
-  <!-- HERO PRINCIPAL -->
+  <!-- HERO PRINCIPAL MULTIDEPORTE -->
   <section class="hero-section">
-    <!-- VIDEO DE FONDO CINEMATOGRÁFICO HERO -->
+    <!-- VIDEO DE FONDO CINEMATOGRÁFICO HERO MULTIDEPORTE -->
     <div class="hero-bg-media" aria-hidden="true">
-      <video autoplay muted loop playsinline poster="assets/videos/hero-soccer-poster.webp" class="hero-bg-video">
-        <source src="assets/videos/hero-soccer-loop.webm" type="video/webm">
-        <source src="assets/videos/hero-soccer-loop.mp4" type="video/mp4">
+      <video autoplay muted loop playsinline poster="assets/videos/hero-multisport-poster.webp" class="hero-bg-video">
+        <source src="assets/videos/hero-multisport-loop.webm" type="video/webm">
+        <source src="assets/videos/hero-multisport-loop.mp4" type="video/mp4">
       </video>
       <div class="hero-bg-overlay"></div>
     </div>
@@ -13,22 +13,38 @@
     <div class="container hero-container">
       <div class="hero-content">
         <div class="hero-badge">
-          <span class="badge badge-official">FEDERACIÓN Y ACADEMIAS JUVENILES</span>
-          <span class="badge badge-verified">PROTECCIÓN INTEGRAL DEL MENOR</span>
+          <span class="badge badge-official">6 Disciplinas Federadas</span>
+          <span class="badge badge-verified">Protección Integral del Menor</span>
         </div>
 
         <h1 class="hero-title">
-          El Radar Oficial del Talento Futbolístico Juvenil
+          El Radar Oficial del Talento Deportivo Juvenil
         </h1>
 
         <p class="hero-motto">
-          Tu disciplina en la cancha, visible para los mejores scouts.
+          Tu disciplina en la cancha, pista o piscina, visible para los mejores scouts.
         </p>
 
         <p class="hero-description">
-          Digitalizamos la carrera deportiva de atletas menores de edad con consentimiento legal de sus padres,
-          conectando academias de fútbol con scouts certificados nacionales e internacionales.
+          Digitalizamos la carrera deportiva de jóvenes atletas en Fútbol, Futsal, Voleibol, Básquetbol, Béisbol y Waterpolo
+          con consentimiento legal verificado de sus representantes, conectando academias con scouts acreditados en Latinoamérica y el mundo.
         </p>
+
+        <!-- BANDA INTERACTIVA DE LAS 6 DISCIPLINAS -->
+        <div class="hero-sports-strip" role="tablist" aria-label="Disciplinas deportivas soportadas">
+          @for (sport of sportShowcases; track sport.code) {
+            <button
+              type="button"
+              role="tab"
+              class="sport-pill-btn"
+              [class.active]="selectedSportCode() === sport.code"
+              [attr.aria-selected]="selectedSportCode() === sport.code"
+              (click)="selectSport(sport.code)"
+            >
+              {{ sport.name }}
+            </button>
+          }
+        </div>
 
         <div class="hero-actions">
           <a routerLink="/register-tutor" class="btn btn-primary btn-lg">
@@ -47,18 +63,18 @@
 
         <div class="hero-metrics">
           <div class="metric-item">
+            <span class="metric-value">6 Deportes</span>
+            <span class="metric-label">Catálogo técnico y posiciones oficiales</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
             <span class="metric-value">100%</span>
             <span class="metric-label">Consentimiento legal verificado</span>
           </div>
           <div class="metric-divider"></div>
           <div class="metric-item">
             <span class="metric-value">1 Clic</span>
-            <span class="metric-label">Generación de CV Deportivo Oficial</span>
-          </div>
-          <div class="metric-divider"></div>
-          <div class="metric-item">
-            <span class="metric-value">0 Spam</span>
-            <span class="metric-label">Contacto directo autorizado</span>
+            <span class="metric-label">CV Deportivo PDF y ficha pública</span>
           </div>
         </div>
       </div>
@@ -69,82 +85,120 @@
   <section class="bento-section">
     <div class="container">
       <div class="section-header">
-        <span class="section-eyebrow">ARQUITECTURA DE LA PLATAFORMA</span>
-        <h2 class="section-title">Ecosistema Diseñado para Proteger e Impulsar Atletas</h2>
+        <span class="section-eyebrow">Arquitectura multideporte</span>
+        <h2 class="section-title">Ecosistema diseñado para proteger e impulsar atletas</h2>
         <p class="section-subtitle">
-          Estructura modular orientada a la privacidad del menor y la rigurosidad biométrica requerida por clubes
-          profesionales.
+          Estructura modular pensada para la salvaguarda del menor y el rigor técnico que exigen clubes, academias y selecciones formativas.
         </p>
       </div>
 
       <div class="bento-grid">
-        <!-- Bento Card 1: Cédula Deportiva -->
+        <!-- Bento Card 1: Cédula Deportiva Multideporte Interactiva -->
         <div class="bento-card col-span-12 md-col-8">
-          <div class="card-icon-wrapper pitch">
-            <span>📋</span>
+          <div class="card-icon-wrapper pitch" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+              <line x1="8" y1="8" x2="16" y2="8"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+              <line x1="8" y1="16" x2="12" y2="16"></line>
+            </svg>
           </div>
           <div class="card-header-group">
-            <span class="badge badge-verified">IDENTIDAD DEPORTIVA</span>
-            <h3>Cédula Biométrica y Ficha Técnica Canónica</h3>
+            <span class="badge badge-verified">Identidad deportiva</span>
+            <h3>Cédula Biométrica y Ficha Técnica por Disciplina</h3>
           </div>
           <p>
-            Perfil unificado con pierna hábil, posiciones primaria/secundaria, historial federativo,
-            medidas antropométricas certificadas y enlace público único amigable para compartir con clubes.
+            Perfil unificado con posiciones oficiales, perfil hábil adaptado a cada deporte, historial federativo,
+            medidas antropométricas certificadas y enlace público único listo para compartir con clubes.
           </p>
-          <div class="card-preview-box">
-            <div class="mock-athlete-preview">
-              <div class="mock-avatar">GP</div>
-              <div class="mock-details">
-                <span class="mock-name">Gabriel Pérez · Categoría Sub-15</span>
-                <span class="mock-club">Deportivo Miranda · Delantero Centro · Diestro</span>
+
+          <div class="bento-sport-switcher" role="tablist" aria-label="Previsualizar ficha por disciplina">
+            @for (sport of sportShowcases; track sport.code) {
+              <button
+                type="button"
+                role="tab"
+                class="bento-sport-tab"
+                [class.active]="selectedSportCode() === sport.code"
+                [attr.aria-selected]="selectedSportCode() === sport.code"
+                (click)="selectSport(sport.code)"
+              >
+                {{ sport.name }}
+              </button>
+            }
+          </div>
+
+          <div class="card-preview-box" role="tabpanel" aria-live="polite">
+            @if (activeSportShowcase(); as demo) {
+              <div class="mock-athlete-preview">
+                <div class="mock-avatar" [class]="demo.accentClass">{{ demo.initials }}</div>
+                <div class="mock-details">
+                  <div class="mock-name-row">
+                    <span class="mock-name">{{ demo.athleteName }}</span>
+                    <span class="mock-sport-chip">{{ demo.name }}</span>
+                    <span class="mock-cat-chip">{{ demo.category }}</span>
+                  </div>
+                  <span class="mock-club">
+                    {{ demo.club }} · {{ demo.position }} · {{ demo.lateralityLabel }}: {{ demo.lateralityValue }}
+                  </span>
+                  <span class="mock-metrics-line">{{ demo.highlightMetric }}</span>
+                </div>
+                <span class="badge badge-official mock-verified-badge">Verificado</span>
               </div>
-              <span class="badge badge-official">VERIFICADO</span>
-            </div>
+            }
           </div>
         </div>
 
         <!-- Bento Card 2: Salvaguarda Legal -->
         <div class="bento-card col-span-12 md-col-4">
-          <div class="card-icon-wrapper legal">
-            <span>🛡️</span>
+          <div class="card-icon-wrapper legal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
           </div>
           <div class="card-header-group">
-            <span class="badge badge-verified">SEGURIDAD LEGAL</span>
-            <h3>Protección y Salvaguarda Legal</h3>
+            <span class="badge badge-verified">Seguridad legal</span>
+            <h3>Protección y Salvaguarda Integral</h3>
           </div>
           <p>
-            Aislamiento estricto de datos. Solamente el representante con patria potestad puede autorizar
-            la visibilidad de fotos, videos y contactos con veedores autorizados.
+            Aislamiento estricto de datos de menores bajo estándares federativos internacionales.
+            Solo el representante con patria potestad autoriza la publicación de videos y el contacto con scouts acreditados.
           </p>
         </div>
 
         <!-- Bento Card 3: Video Streaming HLS -->
         <div class="bento-card col-span-12 md-col-4">
-          <div class="card-icon-wrapper video">
-            <span>⚡</span>
+          <div class="card-icon-wrapper video" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
           </div>
           <div class="card-header-group">
-            <span class="badge badge-verified">STREAMING HLS</span>
+            <span class="badge badge-verified">Streaming adaptativo</span>
             <h3>Jugadas y Clips Sin Cortes</h3>
           </div>
           <p>
-            Streaming optimizado con tasa de bits adaptativa para conexiones móviles en Venezuela,
-            permitiendo a scouts evaluar partidos completos y mejores jugadas en alta definición.
+            Reproducción HLS optimizada para conexiones móviles en Latinoamérica e integración directa con YouTube,
+            permitiendo a scouts evaluar partidos completos y jugadas destacadas en alta definición.
           </p>
         </div>
 
         <!-- Bento Card 4: Radar de Vistas -->
         <div class="bento-card col-span-12 md-col-8">
-          <div class="card-icon-wrapper gold">
-            <span>🎯</span>
+          <div class="card-icon-wrapper gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+            </svg>
           </div>
           <div class="card-header-group">
-            <span class="badge badge-official">MONITOREO DE VEEDORES</span>
+            <span class="badge badge-official">Monitoreo de veedores</span>
             <h3>Radar de Visualizaciones de Scouts en Tiempo Real</h3>
           </div>
           <p>
-            Los tutores reciben métricas detalladas cada vez que un cazatalentos oficial nacional
-            o internacional abre la cédula deportiva o reproduce los videos del atleta.
+            Los tutores y atletas reciben métricas transparentes cada vez que un scout acreditado de su disciplina
+            consulta la cédula deportiva, reproduce un video o solicita contacto formal.
           </p>
         </div>
 
@@ -152,13 +206,13 @@
         <div class="bento-card col-span-12 scout-portal-card">
           <div class="scout-portal-content">
             <div class="scout-portal-badge-group">
-              <span class="badge badge-official">RED EXCLUSIVA DE VEEDORES</span>
-              <span class="badge badge-verified">CLUBES FEDERADOS</span>
+              <span class="badge badge-official">Red verificada de scouts</span>
+              <span class="badge badge-verified">Clubes y academias federadas</span>
             </div>
-            <h3 class="scout-portal-title">¿Buscas Talento Juvenil para tu Club o Academia?</h3>
+            <h3 class="scout-portal-title">¿Buscas talento juvenil para tu club, academia o selección?</h3>
             <p class="scout-portal-desc">
-              Accede a perfiles con consentimiento de patria potestad auditado, historial federativo, métricas biométricas
-              y clips en streaming de alta resolución. Solicita tu acreditación oficial para consultar el Directorio de Scouts.
+              Filtra perfiles por disciplina deportiva, posición oficial, año de nacimiento y certificaciones verificadas,
+              siempre con consentimiento parental auditado y contacto directo con el representante legal.
             </p>
             <div class="scout-portal-actions">
               <a routerLink="/register-scout" class="btn btn-primary">
@@ -175,10 +229,10 @@
   <section class="community-section" id="contacto">
     <div class="container">
       <div class="section-header">
-        <span class="section-eyebrow">CANALES DIRECTOS Y REDES SOCIALES</span>
+        <span class="section-eyebrow">Canales directos y redes sociales</span>
         <h2 class="section-title">Comunidad y Contacto Oficial</h2>
         <p class="section-subtitle">
-          Conéctate con el equipo de Talentus Scout, sigue las jornadas de evaluación y resuelve tus dudas institucionales.
+          Conéctate con el equipo de Talentus Scout, sigue las jornadas de captación multideporte y resuelve tus dudas institucionales.
         </p>
       </div>
 
@@ -187,8 +241,8 @@
         <article class="bento-card community-card instagram-card">
           <div class="card-top">
             <div class="platform-badge-group">
-              <span class="badge badge-official">RED OFICIAL</span>
-              <span class="badge badge-verified">EN VIVO</span>
+              <span class="badge badge-official">Red oficial</span>
+              <span class="badge badge-verified">En vivo</span>
             </div>
             <div class="card-icon-social instagram-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -202,7 +256,7 @@
           <div class="card-body-content">
             <h3 class="community-card-title">&#64;talentusscout en Instagram</h3>
             <p class="community-card-desc">
-              Cobertura de módulos de captación, clínicas deportivas en academias aliadas, jugadas destacadas y novedades del ecosistema de scouting.
+              Cobertura de módulos de captación, clínicas deportivas en academias aliadas, jugadas destacadas y novedades de nuestras 6 disciplinas.
             </p>
           </div>
 
@@ -225,8 +279,8 @@
         <article class="bento-card community-card mail-card">
           <div class="card-top">
             <div class="platform-badge-group">
-              <span class="badge badge-verified">ATENCIÓN OFICIAL</span>
-              <span class="badge badge-legal">RESPALDO LEGAL</span>
+              <span class="badge badge-verified">Atención oficial</span>
+              <span class="badge badge-legal">Respaldo legal</span>
             </div>
             <div class="card-icon-social mail-icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -239,7 +293,7 @@
           <div class="card-body-content">
             <h3 class="community-card-title">Atención y Soporte Institucional</h3>
             <p class="community-card-desc">
-              Canal directo para representantes, scouts acreditados y academias. Consultas sobre patria potestad, validación de fichas y convenios formativos.
+              Canal directo para representantes, scouts acreditados y clubes polideportivos. Consultas sobre patria potestad, validación de fichas y convenios formativos.
             </p>
             <div class="email-display-box">
               <code class="email-text">{{ officialEmail }}</code>
@@ -249,25 +303,22 @@
           <div class="card-action-footer mail-actions">
             <a
               [href]="'mailto:' + officialEmail"
-              class="btn btn-primary btn-sm"
-              aria-label="Enviar correo a contacto@talentusscout.com"
+              class="btn btn-primary"
+              aria-label="Enviar un correo electrónico a contacto@talentusscout.com"
               >
-              <span>Escribir Correo</span>
-              <span class="action-icon" aria-hidden="true">✉</span>
+              <span>Enviar Correo</span>
             </a>
-
             <button
               type="button"
-              (click)="copyEmail()"
-              class="btn btn-secondary btn-sm btn-copy-email"
+              class="btn btn-secondary btn-copy-email"
               [class.copied]="emailCopied()"
-              [attr.aria-label]="emailCopied() ? 'Correo copiado al portapapeles' : 'Copiar dirección de correo al portapapeles'"
+              (click)="copyEmail()"
+              aria-label="Copiar dirección de correo contacto@talentusscout.com al portapapeles"
               >
               @if (!emailCopied()) {
-                <span>📋 Copiar</span>
-              }
-              @if (emailCopied()) {
-                <span>✓ ¡Copiado!</span>
+                <span>Copiar</span>
+              } @else {
+                <span>Copiado</span>
               }
             </button>
           </div>
