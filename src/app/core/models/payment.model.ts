@@ -1,3 +1,10 @@
+export interface SubscriptionPlanCountryDto {
+  countryCode: string;
+  currencyCode: string;
+  localPrice?: number | null;
+  isActive: boolean;
+}
+
 export interface SubscriptionPlanDto {
   id: string;
   name: string;
@@ -8,6 +15,12 @@ export interface SubscriptionPlanDto {
   hasPdfCv?: boolean;
   description?: string;
   isActive: boolean;
+  countryCode?: string;
+  currencyCode?: string;
+  localPrice?: number;
+  priceClp?: number;
+  usingFallbackRate?: boolean;
+  clpExchangeRate?: number;
 }
 
 export interface PaymentConfigResponse {
@@ -28,6 +41,11 @@ export interface PaymentConfigResponse {
   zelleQrImageUrl?: string;
   vexpayEnabled?: boolean;
   vexpayConfigured?: boolean;
+  detectedCountryCode?: string;
+  detectedCountryName?: string;
+  mercadoPagoEnabled?: boolean;
+  mercadoPagoConfigured?: boolean;
+  clpFallbackRate?: number;
 }
 
 export interface BcvRateResponse {
@@ -112,6 +130,12 @@ export interface PaymentTransactionResponse {
   tutorPhone?: string;
   discountCode?: string;
   discountAmountUsd?: number;
+  countryCode?: string;
+  currencyCode?: string;
+  amountClp?: number;
+  clpExchangeRate?: number;
+  mpPreapprovalId?: string;
+  mpPaymentId?: string;
 }
 
 export interface AthleteSubscriptionStatusResponse {
@@ -121,9 +145,16 @@ export interface AthleteSubscriptionStatusResponse {
   planId?: string;
   planName?: string;
   currentPeriodEnd?: string;
+  startDate?: string;
+  endDate?: string;
   daysRemaining?: number;
   canAccessRadar: boolean;
   visibleInScoutDirectory: boolean;
+  provider?: string;
+  autoRenew?: boolean;
+  externalStatus?: string;
+  cancelledAt?: string;
+  canCancelRenewal?: boolean;
 }
 
 export interface AdminReviewPaymentRequest {
@@ -140,7 +171,9 @@ export interface AdminPaymentSummary {
   pagoMovilApprovedCount: number;
   zelleApprovedCount?: number;
   vexpayApprovedCount?: number;
+  mercadoPagoApprovedCount?: number;
   reversedCount?: number;
+  totalRevenueClp?: number;
 }
 
 export interface PaymentHistoryPage {
@@ -252,6 +285,14 @@ export interface PaymentGatewaySettingsDto {
   vexpayEnabled?: boolean;
   vexpayConfigured?: boolean;
   vexpayLivemode?: boolean;
+  mercadoPagoEnabled?: boolean;
+  mercadoPagoConfigured?: boolean;
+  mercadoPagoLivemode?: boolean;
+  pagoMovilCountries?: string[];
+  vexpayCountries?: string[];
+  zelleCountries?: string[];
+  binanceCountries?: string[];
+  mercadoPagoCountries?: string[];
   updatedAt?: string;
 }
 
@@ -269,6 +310,12 @@ export interface UpdatePaymentGatewaySettingsRequest {
   zelleEmail?: string;
   zelleAccountHolder?: string;
   vexpayEnabled?: boolean;
+  mercadoPagoEnabled?: boolean;
+  pagoMovilCountries?: string[];
+  vexpayCountries?: string[];
+  zelleCountries?: string[];
+  binanceCountries?: string[];
+  mercadoPagoCountries?: string[];
 }
 
 export interface SubscriptionPlanAdminDto {
@@ -283,6 +330,7 @@ export interface SubscriptionPlanAdminDto {
   createdAt?: string;
   updatedAt?: string;
   activeSubscribersCount?: number;
+  countryConfigs?: SubscriptionPlanCountryDto[];
 }
 
 export interface CreateSubscriptionPlanRequest {
@@ -294,6 +342,7 @@ export interface CreateSubscriptionPlanRequest {
   hasRadarViews: boolean;
   hasPdfCv: boolean;
   isActive: boolean;
+  countryConfigs?: SubscriptionPlanCountryDto[];
 }
 
 export interface UpdateSubscriptionPlanRequest {
@@ -304,6 +353,7 @@ export interface UpdateSubscriptionPlanRequest {
   hasRadarViews: boolean;
   hasPdfCv: boolean;
   isActive: boolean;
+  countryConfigs?: SubscriptionPlanCountryDto[];
 }
 
 export interface VexPayQuoteResponse {
@@ -354,6 +404,59 @@ export interface VexPayReconciliationResponse {
   checkedCount: number;
   approvedCount: number;
   rejectedCount: number;
+  stillPendingCount: number;
+  errorCount: number;
+  executedAt: string;
+}
+
+export interface CreateMercadoPagoSubscriptionRequest {
+  athleteId: string;
+  planId: string;
+  discountCode?: string;
+}
+
+export interface CreateMercadoPagoSubscriptionResponse {
+  transactionId: string;
+  preapprovalId: string;
+  initPoint: string;
+  amountClp: number;
+  originalAmountClp: number;
+  discountAmountClp: number;
+  currencyCode: string;
+  frequency: number;
+  frequencyType: string;
+  livemode: boolean;
+  status: string;
+}
+
+export interface MercadoPagoSubscriptionVerifyResponse {
+  transactionId: string;
+  preapprovalId: string;
+  externalStatus: string;
+  transactionStatus: 'PENDING_AUDIT' | 'PENDING_GATEWAY' | 'APPROVED' | 'REJECTED' | 'REVERSED' | 'AUTO_CONFIRMED';
+  athleteId: string;
+  athleteName: string;
+  planName: string;
+  activated: boolean;
+  autoRenew: boolean;
+  endDate?: string;
+  message: string;
+}
+
+export interface CancelAutoRenewalResponse {
+  athleteId: string;
+  subscriptionId: string;
+  externalSubscriptionId: string;
+  externalStatus: string;
+  autoRenew: boolean;
+  activeUntil: string;
+  message: string;
+}
+
+export interface MercadoPagoReconciliationResponse {
+  checkedCount: number;
+  activatedCount: number;
+  cancelledCount: number;
   stillPendingCount: number;
   errorCount: number;
   executedAt: string;

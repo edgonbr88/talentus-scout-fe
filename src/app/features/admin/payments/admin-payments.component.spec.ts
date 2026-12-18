@@ -69,7 +69,8 @@ describe('AdminPaymentsComponent - Auditoría y Configuración de Pagos', () => 
       'createSubscriptionPlan',
       'updateSubscriptionPlan',
       'toggleSubscriptionPlanStatus',
-      'reconcileVexPayPayments'
+      'reconcileVexPayPayments',
+      'reconcileMercadoPagoPayments'
     ]);
 
     paymentServiceSpy.getAdminPaymentSummary.and.returnValue(of({
@@ -270,5 +271,56 @@ describe('AdminPaymentsComponent - Auditoría y Configuración de Pagos', () => 
     expect(paymentServiceSpy.reconcileVexPayPayments).toHaveBeenCalled();
     expect(component.feedback()?.type).toBe('success');
     expect(component.feedback()?.text).toContain('3 revisadas · 2 aprobadas');
+  });
+
+  it('should save gateway country lists and Mercado Pago toggle (TS-99)', () => {
+    component.setTab('GATEWAY_SETTINGS');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Mercado Pago Subscriptions');
+
+    paymentServiceSpy.updatePaymentGatewaySettings.and.returnValue(of({
+      ...mockGatewaySettings,
+      mercadoPagoEnabled: true,
+      mercadoPagoCountries: ['CL'],
+      binanceCountries: ['ALL']
+    }));
+
+    component.mercadoPagoEnabledInput = true;
+    component.mercadoPagoCountriesInput = ['CL'];
+    component.saveGatewaySettings();
+
+    expect(paymentServiceSpy.updatePaymentGatewaySettings).toHaveBeenCalledWith(jasmine.objectContaining({
+      mercadoPagoEnabled: true,
+      mercadoPagoCountries: ['CL'],
+      binanceCountries: ['ALL']
+    }));
+  });
+
+  it('should save plan with multi-country CLP configuration (TS-99)', () => {
+    component.setTab('PLANS_CONFIG');
+    fixture.detectChanges();
+
+    component.openEditPlanModal(mockPlans[0]);
+    component.togglePlanCountry('CL', 'CLP');
+    const clConfig = component.getPlanCountryConfig('CL');
+    expect(clConfig).toBeDefined();
+    if (clConfig) {
+      clConfig.localPrice = 4990;
+    }
+
+    paymentServiceSpy.updateSubscriptionPlan.and.returnValue(of({
+      ...mockPlans[0],
+      countryConfigs: component.planCountryConfigsInput
+    }));
+
+    component.savePlan();
+
+    expect(paymentServiceSpy.updateSubscriptionPlan).toHaveBeenCalledWith('PRO_MONTHLY', jasmine.objectContaining({
+      countryConfigs: jasmine.arrayContaining([
+        jasmine.objectContaining({ countryCode: 'CL', currencyCode: 'CLP', localPrice: 4990 })
+      ])
+    }));
   });
 });

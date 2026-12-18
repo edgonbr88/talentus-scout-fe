@@ -118,7 +118,9 @@ describe('CheckoutPageComponent (TS-83)', () => {
       'createBinanceOrder',
       'getAthleteSubscriptionStatus',
       'getVexPayQuote',
-      'createVexPaySession'
+      'createVexPaySession',
+      'createMercadoPagoSubscription',
+      'verifyMercadoPagoSubscription'
     ]);
     athleteServiceSpy = jasmine.createSpyObj('AthleteService', ['getMyAthletes']);
 
@@ -262,5 +264,59 @@ describe('CheckoutPageComponent (TS-83)', () => {
     component.startVexPayCheckout();
 
     expect(redirectSpy).toHaveBeenCalledWith('https://pay.vexpay.app/checkout/vexpay-sess-1');
+  });
+
+  it('debe seleccionar Mercado Pago en Chile, mostrar precio CLP y redirigir a initPoint (TS-99)', async () => {
+    await setupTestBed('ath-inactive-2');
+    paymentServiceSpy.getPaymentConfig.and.returnValue(of({
+      ...mockConfig,
+      detectedCountryCode: 'CL',
+      detectedCountryName: 'Chile',
+      pagoMovilEnabled: false,
+      vexpayEnabled: false,
+      zelleEnabled: false,
+      binanceManualEnabled: true,
+      mercadoPagoEnabled: true,
+      mercadoPagoConfigured: true,
+      plans: [
+        {
+          id: 'PRO_MONTHLY',
+          name: 'Plan Pro Mensual',
+          priceUsd: 5.00,
+          durationDays: 30,
+          isActive: true,
+          countryCode: 'CL',
+          currencyCode: 'CLP',
+          localPrice: 4990,
+          priceClp: 4990
+        }
+      ]
+    }));
+
+    fixture = TestBed.createComponent(CheckoutPageComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.selectedMethod()).toBe('MERCADO_PAGO');
+    expect(component.effectiveAmountClp).toBe(4990);
+
+    const redirectSpy = spyOn(component, 'redirectToCheckout');
+    paymentServiceSpy.createMercadoPagoSubscription.and.returnValue(of({
+      transactionId: 'tx-mp-1',
+      preapprovalId: 'preapp_999',
+      initPoint: 'https://www.mercadopago.cl/subscriptions/checkout?preapproval_id=preapp_999',
+      amountClp: 4990,
+      originalAmountClp: 4990,
+      discountAmountClp: 0,
+      currencyCode: 'CLP',
+      frequency: 1,
+      frequencyType: 'months',
+      livemode: false,
+      status: 'PENDING_GATEWAY'
+    }));
+
+    component.startMercadoPagoCheckout();
+
+    expect(redirectSpy).toHaveBeenCalledWith('https://www.mercadopago.cl/subscriptions/checkout?preapproval_id=preapp_999');
   });
 });
