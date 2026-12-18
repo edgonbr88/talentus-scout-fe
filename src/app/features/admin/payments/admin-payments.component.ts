@@ -13,6 +13,7 @@ import {
   PaymentGatewaySettingsDto,
   UpdatePaymentGatewaySettingsRequest,
   SubscriptionPlanAdminDto,
+  SubscriptionPlanCountryDto,
   CreateSubscriptionPlanRequest,
   UpdateSubscriptionPlanRequest
 } from '../../../core/models/payment.model';
@@ -120,6 +121,24 @@ export class AdminPaymentsComponent implements OnInit {
   vexpayEnabledInput = true;
   readonly isReconcilingVexPay = signal<boolean>(false);
 
+  // Mercado Pago Chile & Países por Pasarela (TS-99)
+  mercadoPagoEnabledInput = true;
+  readonly isReconcilingMercadoPago = signal<boolean>(false);
+  pmCountriesInput: string[] = ['VE'];
+  vexpayCountriesInput: string[] = ['VE'];
+  zelleCountriesInput: string[] = ['VE'];
+  binanceCountriesInput: string[] = ['ALL'];
+  mercadoPagoCountriesInput: string[] = ['CL'];
+
+  readonly availableCountries: { code: string; label: string; defaultCurrency: string }[] = [
+    { code: 'VE', label: 'VE Venezuela', defaultCurrency: 'USD' },
+    { code: 'CL', label: 'CL Chile', defaultCurrency: 'CLP' },
+    { code: 'CO', label: 'CO Colombia', defaultCurrency: 'COP' },
+    { code: 'PE', label: 'PE Perú', defaultCurrency: 'PEN' },
+    { code: 'AR', label: 'AR Argentina', defaultCurrency: 'ARS' },
+    { code: 'US', label: 'US EE. UU.', defaultCurrency: 'USD' }
+  ];
+
   // Gestión de Planes y Precios (TS-63)
   readonly subscriptionPlans = signal<SubscriptionPlanAdminDto[]>([]);
   readonly isLoadingPlans = signal<boolean>(false);
@@ -137,6 +156,7 @@ export class AdminPaymentsComponent implements OnInit {
   planHasRadarViewsInput = true;
   planHasPdfCvInput = true;
   planIsActiveInput = true;
+  planCountryConfigsInput: SubscriptionPlanCountryDto[] = [];
 
   ngOnInit(): void {
     this.loadSummary();
@@ -484,6 +504,13 @@ export class AdminPaymentsComponent implements OnInit {
         this.zelleAccountHolderInput = settings.zelleAccountHolder || 'Talentus Scout LLC';
         this.zelleQrImageUrlDisplay.set(settings.zelleQrImageUrl || null);
         this.vexpayEnabledInput = settings.vexpayEnabled !== false;
+        this.mercadoPagoEnabledInput = settings.mercadoPagoEnabled !== false;
+
+        this.pmCountriesInput = settings.pagoMovilCountries?.length ? [...settings.pagoMovilCountries] : ['VE'];
+        this.vexpayCountriesInput = settings.vexpayCountries?.length ? [...settings.vexpayCountries] : ['VE'];
+        this.zelleCountriesInput = settings.zelleCountries?.length ? [...settings.zelleCountries] : ['VE'];
+        this.binanceCountriesInput = settings.binanceCountries?.length ? [...settings.binanceCountries] : ['ALL'];
+        this.mercadoPagoCountriesInput = settings.mercadoPagoCountries?.length ? [...settings.mercadoPagoCountries] : ['CL'];
 
         this.isLoadingGateway.set(false);
       },
@@ -523,7 +550,13 @@ export class AdminPaymentsComponent implements OnInit {
       zelleEnabled: this.zelleEnabledInput,
       zelleEmail: this.zelleEmailInput.trim() || undefined,
       zelleAccountHolder: this.zelleAccountHolderInput.trim() || undefined,
-      vexpayEnabled: this.vexpayEnabledInput
+      vexpayEnabled: this.vexpayEnabledInput,
+      mercadoPagoEnabled: this.mercadoPagoEnabledInput,
+      pagoMovilCountries: this.pmCountriesInput,
+      vexpayCountries: this.vexpayCountriesInput,
+      zelleCountries: this.zelleCountriesInput,
+      binanceCountries: this.binanceCountriesInput,
+      mercadoPagoCountries: this.mercadoPagoCountriesInput
     };
 
     this.paymentService.updatePaymentGatewaySettings(request).subscribe({
@@ -714,6 +747,9 @@ export class AdminPaymentsComponent implements OnInit {
     this.planHasRadarViewsInput = true;
     this.planHasPdfCvInput = true;
     this.planIsActiveInput = true;
+    this.planCountryConfigsInput = [
+      { countryCode: 'VE', currencyCode: 'USD', localPrice: 5, isActive: true }
+    ];
     this.planFormError.set(null);
     this.isPlanModalOpen.set(true);
   }
@@ -728,6 +764,9 @@ export class AdminPaymentsComponent implements OnInit {
     this.planHasRadarViewsInput = plan.hasRadarViews;
     this.planHasPdfCvInput = plan.hasPdfCv;
     this.planIsActiveInput = plan.isActive;
+    this.planCountryConfigsInput = plan.countryConfigs?.length
+      ? plan.countryConfigs.map(c => ({ ...c }))
+      : [{ countryCode: 'VE', currencyCode: 'USD', localPrice: plan.priceUsd, isActive: true }];
     this.planFormError.set(null);
     this.isPlanModalOpen.set(true);
   }
@@ -759,6 +798,11 @@ export class AdminPaymentsComponent implements OnInit {
       return;
     }
 
+    if (this.planCountryConfigsInput.length === 0) {
+      this.planFormError.set('Debes habilitar al menos un país para este plan.');
+      return;
+    }
+
     this.isSavingPlan.set(true);
 
     if (this.editingPlanId()) {
@@ -770,7 +814,8 @@ export class AdminPaymentsComponent implements OnInit {
         maxVideos: this.planMaxVideosInput,
         hasRadarViews: this.planHasRadarViewsInput,
         hasPdfCv: this.planHasPdfCvInput,
-        isActive: this.planIsActiveInput
+        isActive: this.planIsActiveInput,
+        countryConfigs: this.planCountryConfigsInput
       };
 
       this.paymentService.updateSubscriptionPlan(this.editingPlanId()!, req).subscribe({
@@ -808,7 +853,8 @@ export class AdminPaymentsComponent implements OnInit {
         maxVideos: this.planMaxVideosInput,
         hasRadarViews: this.planHasRadarViewsInput,
         hasPdfCv: this.planHasPdfCvInput,
-        isActive: this.planIsActiveInput
+        isActive: this.planIsActiveInput,
+        countryConfigs: this.planCountryConfigsInput
       };
 
       this.paymentService.createSubscriptionPlan(req).subscribe({
@@ -840,6 +886,102 @@ export class AdminPaymentsComponent implements OnInit {
       },
       error: (err) => {
         this.showFeedback('error', 'Error al cambiar estado del plan: ' + (err.error?.message || err.message));
+      }
+    });
+  }
+
+  // --- Gestión Multi-País por Pasarela y Plan (TS-99) ---
+
+  private getGatewayListRef(gateway: 'PM' | 'VEXPAY' | 'ZELLE' | 'BINANCE' | 'MP'): string[] {
+    switch (gateway) {
+      case 'PM': return this.pmCountriesInput;
+      case 'VEXPAY': return this.vexpayCountriesInput;
+      case 'ZELLE': return this.zelleCountriesInput;
+      case 'BINANCE': return this.binanceCountriesInput;
+      case 'MP': return this.mercadoPagoCountriesInput;
+    }
+  }
+
+  private setGatewayListRef(gateway: 'PM' | 'VEXPAY' | 'ZELLE' | 'BINANCE' | 'MP', next: string[]): void {
+    switch (gateway) {
+      case 'PM': this.pmCountriesInput = next; break;
+      case 'VEXPAY': this.vexpayCountriesInput = next; break;
+      case 'ZELLE': this.zelleCountriesInput = next; break;
+      case 'BINANCE': this.binanceCountriesInput = next; break;
+      case 'MP': this.mercadoPagoCountriesInput = next; break;
+    }
+  }
+
+  isGatewayUniversal(gateway: 'PM' | 'VEXPAY' | 'ZELLE' | 'BINANCE' | 'MP'): boolean {
+    return this.getGatewayListRef(gateway).includes('ALL');
+  }
+
+  isGatewayCountrySelected(gateway: 'PM' | 'VEXPAY' | 'ZELLE' | 'BINANCE' | 'MP', code: string): boolean {
+    return this.getGatewayListRef(gateway).includes(code);
+  }
+
+  toggleGatewayUniversal(gateway: 'PM' | 'VEXPAY' | 'ZELLE' | 'BINANCE' | 'MP'): void {
+    if (this.isGatewayUniversal(gateway)) {
+      const defaultCode = gateway === 'MP' ? 'CL' : 'VE';
+      this.setGatewayListRef(gateway, [defaultCode]);
+    } else {
+      this.setGatewayListRef(gateway, ['ALL']);
+    }
+  }
+
+  toggleGatewayCountry(gateway: 'PM' | 'VEXPAY' | 'ZELLE' | 'BINANCE' | 'MP', code: string): void {
+    const current = this.getGatewayListRef(gateway).filter(c => c !== 'ALL');
+    if (current.includes(code)) {
+      if (current.length <= 1) return; // Mantener al menos 1 país
+      this.setGatewayListRef(gateway, current.filter(c => c !== code));
+    } else {
+      this.setGatewayListRef(gateway, [...current, code]);
+    }
+  }
+
+  isPlanCountryEnabled(code: string): boolean {
+    return this.planCountryConfigsInput.some(c => c.countryCode === code && c.isActive);
+  }
+
+  getPlanCountryConfig(code: string): SubscriptionPlanCountryDto | undefined {
+    return this.planCountryConfigsInput.find(c => c.countryCode === code);
+  }
+
+  togglePlanCountry(code: string, defaultCurrency: string): void {
+    const existing = this.planCountryConfigsInput.find(c => c.countryCode === code);
+    if (existing) {
+      this.planCountryConfigsInput = this.planCountryConfigsInput.filter(c => c.countryCode !== code);
+    } else {
+      this.planCountryConfigsInput = [
+        ...this.planCountryConfigsInput,
+        {
+          countryCode: code,
+          currencyCode: defaultCurrency,
+          localPrice: code === 'CL' ? null : this.planPriceUsdInput,
+          isActive: true
+        }
+      ];
+    }
+  }
+
+  reconcileMercadoPago(): void {
+    if (this.isReconcilingMercadoPago()) return;
+    this.isReconcilingMercadoPago.set(true);
+    this.paymentService.reconcileMercadoPagoPayments().subscribe({
+      next: (res) => {
+        this.isReconcilingMercadoPago.set(false);
+        this.showFeedback(
+          'success',
+          `Conciliación Mercado Pago: ${res.checkedCount} revisadas, ${res.activatedCount} activadas, ${res.cancelledCount} canceladas.`
+        );
+        this.loadSummary();
+        if (this.activeTab() === 'HISTORY') {
+          this.loadHistory(this.currentPage());
+        }
+      },
+      error: (err) => {
+        this.isReconcilingMercadoPago.set(false);
+        this.showFeedback('error', 'Error conciliando Mercado Pago: ' + (err.error?.message || err.message));
       }
     });
   }

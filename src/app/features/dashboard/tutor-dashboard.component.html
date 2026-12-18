@@ -263,6 +263,11 @@
                   <span>✓ Ficha activa y visible en el Directorio Nacional de Scouts</span>
                 </div>
               }
+              @if (athlete.subscriptionStatus === 'ACTIVE' && subscriptionStatuses[athlete.id]?.autoRenew) {
+                <div class="badge-auto-renew-mp">
+                  Renovación automática · Mercado Pago
+                </div>
+              }
               <!-- NIVEL 2: BARRA INFERIOR DE ACCIONES DEDICADA -->
               <div class="athlete-actions-bar athlete-actions">
                 @if (athlete.subscriptionStatus !== 'ACTIVE') {
@@ -281,6 +286,15 @@
                     type="button"
                     title="Extender la vigencia del Plan Pro">
                     Renovar Pro
+                  </button>
+                }
+                @if (athlete.subscriptionStatus === 'ACTIVE' && subscriptionStatuses[athlete.id]?.canCancelRenewal) {
+                  <button
+                    class="btn btn-secondary btn-sm btn-cancel-renewal"
+                    (click)="openCancelRenewalModal(athlete)"
+                    type="button"
+                    title="Cancelar cobro recurrente en Mercado Pago">
+                    Cancelar renovación automática
                   </button>
                 }
                 @if (athlete.subscriptionStatus === 'ACTIVE') {
@@ -868,5 +882,39 @@
     (upgradeRequested)="onEditUpgradeRequested($event)"
     (closed)="closeEditAthleteModal()">
   </app-edit-athlete-modal>
+}
+
+@if (showCancelRenewalModal && athleteToCancelRenewal) {
+  <div class="modal-backdrop" (click)="closeCancelRenewalModal()" (keydown.escape)="closeCancelRenewalModal()" tabindex="-1">
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="cancelRenewalTitle" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="cancelRenewalTitle">Cancelar renovación automática</h3>
+        <button type="button" class="btn-close-modal" (click)="closeCancelRenewalModal()" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          ¿Confirmas que deseas detener la renovación automática de Mercado Pago para
+          <strong>{{ athleteToCancelRenewal.fullName }}</strong>?
+        </p>
+        <p class="text-muted">
+          No se realizarán nuevos cobros. El acceso Pro seguirá activo hasta el final del período ya pagado
+          @if (subscriptionStatuses[athleteToCancelRenewal.id]?.endDate; as endDate) {
+            (<strong>{{ endDate | date:'dd/MM/yyyy' }}</strong>)
+          }.
+        </p>
+        @if (cancelRenewalError) {
+          <div class="error-banner" role="alert">{{ cancelRenewalError }}</div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeCancelRenewalModal()" [disabled]="isCancellingRenewal">
+          Mantener renovación
+        </button>
+        <button type="button" class="btn btn-danger-solid btn-sm" (click)="confirmCancelRenewal()" [disabled]="isCancellingRenewal">
+          {{ isCancellingRenewal ? 'Cancelando...' : 'Sí, cancelar renovación' }}
+        </button>
+      </div>
+    </div>
+  </div>
 }
 

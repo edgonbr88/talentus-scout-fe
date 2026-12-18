@@ -46,11 +46,53 @@
   </header>
 
   <main class="container checkout-main-container">
-    @if (isLoading()) {
+    @if (isLoading() || isVerifyingMercadoPago()) {
       <div class="checkout-loading-card">
         <div class="spinner"></div>
-        <p>Cargando configuración de planes, pasarelas y tasa oficial BCV...</p>
+        <p>{{ isVerifyingMercadoPago() ? 'Verificando tu suscripción con Mercado Pago...' : 'Cargando configuración de planes y pasarelas regionales...' }}</p>
       </div>
+    } @else if (mpVerifyResult(); as mpRes) {
+      <section class="checkout-confirmation-card" role="status" aria-label="Confirmación de suscripción Mercado Pago">
+        <div class="confirmation-header">
+          <span class="confirmation-badge">
+            {{ mpRes.activated ? 'Suscripción Activa' : 'En Verificación' }}
+          </span>
+          <span class="tx-status-pill" [class.tx-approved]="mpRes.activated">
+            {{ mpRes.transactionStatus }}
+          </span>
+        </div>
+
+        <h2 class="confirmation-title">
+          {{ mpRes.activated ? '¡Suscripción Mercado Pago activada!' : 'Estado de tu suscripción Mercado Pago' }}
+        </h2>
+        <p class="confirmation-desc">{{ mpRes.message }}</p>
+
+        <div class="confirmation-details-grid">
+          <div class="conf-detail">
+            <span class="conf-lbl">Atleta</span>
+            <strong>{{ mpRes.athleteName }}</strong>
+          </div>
+          <div class="conf-detail">
+            <span class="conf-lbl">Plan</span>
+            <strong>{{ mpRes.planName }}</strong>
+          </div>
+          <div class="conf-detail">
+            <span class="conf-lbl">ID Suscripción MP</span>
+            <strong class="mono-ref">{{ mpRes.preapprovalId }}</strong>
+          </div>
+          <div class="conf-detail">
+            <span class="conf-lbl">Renovación automática</span>
+            <strong>{{ mpRes.autoRenew ? 'Activa' : 'Inactiva' }}</strong>
+          </div>
+        </div>
+
+        <div class="confirmation-actions">
+          <a routerLink="/dashboard" class="btn btn-primary">Volver al Panel</a>
+          <button type="button" class="btn btn-secondary" (click)="startAnotherPayment()">
+            Volver a Planes
+          </button>
+        </div>
+      </section>
     } @else if (!selectedAthlete()) {
       <div class="checkout-empty-card">
         <h2>No tienes atletas registrados aún</h2>
@@ -142,8 +184,30 @@
           <!-- 1. SELECTOR DE PASARELA -->
           @if (!isFreePromo) {
             <section class="checkout-card">
-              <h2 class="card-section-title">1. Selecciona tu método de pago</h2>
+              <div class="section-header-row">
+                <h2 class="card-section-title">1. Selecciona tu método de pago</h2>
+                @if (config()?.detectedCountryName) {
+                  <span class="region-chip">
+                    Región detectada: {{ config()?.detectedCountryName }} · {{ activeCurrencyLabel }}
+                  </span>
+                }
+              </div>
               <div class="method-selector-tabs">
+                @if (config()?.mercadoPagoEnabled) {
+                  <button
+                    type="button"
+                    class="tab-btn tab-mercadopago"
+                    [class.tab-active]="selectedMethod() === 'MERCADO_PAGO'"
+                    (click)="setMethod('MERCADO_PAGO')"
+                  >
+                    <span class="tab-mp-badge">MP</span>
+                    <div class="tab-text">
+                      <strong>Mercado Pago <span class="tab-auto-pill">Chile</span></strong>
+                      <small>Crédito · Débito · Dinero MP (CLP)</small>
+                    </div>
+                  </button>
+                }
+
                 @if (config()?.vexpayEnabled !== false) {
                   <button
                     type="button"
@@ -159,62 +223,50 @@
                   </button>
                 }
 
-                <button
-                  type="button"
-                  class="tab-btn"
-                  [class.tab-active]="selectedMethod() === 'PAGO_MOVIL'"
-                  [class.tab-disabled]="config()?.pagoMovilEnabled === false"
-                  [disabled]="config()?.pagoMovilEnabled === false"
-                  (click)="setMethod('PAGO_MOVIL')"
-                >
-                  <span class="tab-flag">🇻🇪</span>
-                  <div class="tab-text">
-                    <strong>Pago Móvil</strong>
-                    @if (config()?.pagoMovilEnabled !== false) {
+                @if (config()?.pagoMovilEnabled !== false) {
+                  <button
+                    type="button"
+                    class="tab-btn"
+                    [class.tab-active]="selectedMethod() === 'PAGO_MOVIL'"
+                    (click)="setMethod('PAGO_MOVIL')"
+                  >
+                    <span class="tab-flag">🇻🇪</span>
+                    <div class="tab-text">
+                      <strong>Pago Móvil</strong>
                       <small>Bolívares (Tasa BCV)</small>
-                    } @else {
-                      <small class="text-maintenance">En mantenimiento</small>
-                    }
-                  </div>
-                </button>
+                    </div>
+                  </button>
+                }
 
-                <button
-                  type="button"
-                  class="tab-btn tab-binance"
-                  [class.tab-active]="selectedMethod() === 'BINANCE_PAY'"
-                  [class.tab-disabled]="config()?.binanceManualEnabled === false"
-                  [disabled]="config()?.binanceManualEnabled === false"
-                  (click)="setMethod('BINANCE_PAY')"
-                >
-                  <span class="tab-crypto-badge">🟡</span>
-                  <div class="tab-text">
-                    <strong>Binance Pay</strong>
-                    @if (config()?.binanceManualEnabled !== false) {
+                @if (config()?.binanceManualEnabled !== false) {
+                  <button
+                    type="button"
+                    class="tab-btn tab-binance"
+                    [class.tab-active]="selectedMethod() === 'BINANCE_PAY'"
+                    (click)="setMethod('BINANCE_PAY')"
+                  >
+                    <span class="tab-crypto-badge">🟡</span>
+                    <div class="tab-text">
+                      <strong>Binance Pay</strong>
                       <small>USDT Cripto · Billetera</small>
-                    } @else {
-                      <small class="text-maintenance">En mantenimiento</small>
-                    }
-                  </div>
-                </button>
+                    </div>
+                  </button>
+                }
 
-                <button
-                  type="button"
-                  class="tab-btn tab-zelle"
-                  [class.tab-active]="selectedMethod() === 'ZELLE'"
-                  [class.tab-disabled]="config()?.zelleEnabled === false"
-                  [disabled]="config()?.zelleEnabled === false"
-                  (click)="setMethod('ZELLE')"
-                >
-                  <span class="tab-zelle-badge">🟣</span>
-                  <div class="tab-text">
-                    <strong>Zelle</strong>
-                    @if (config()?.zelleEnabled !== false) {
+                @if (config()?.zelleEnabled !== false) {
+                  <button
+                    type="button"
+                    class="tab-btn tab-zelle"
+                    [class.tab-active]="selectedMethod() === 'ZELLE'"
+                    (click)="setMethod('ZELLE')"
+                  >
+                    <span class="tab-zelle-badge">🟣</span>
+                    <div class="tab-text">
+                      <strong>Zelle</strong>
                       <small>Transferencia USD</small>
-                    } @else {
-                      <small class="text-maintenance">En mantenimiento</small>
-                    }
-                  </div>
-                </button>
+                    </div>
+                  </button>
+                }
               </div>
             </section>
           }
@@ -223,32 +275,46 @@
           <section class="checkout-card">
             <h2 class="card-section-title">2. Selecciona la modalidad de tu Plan Pro</h2>
             @if (config()?.plans; as plans) {
-              <div class="plans-grid">
-                @for (plan of plans; track plan.id) {
-                  <div
-                    class="plan-card"
-                    [class.plan-selected]="selectedPlan()?.id === plan.id"
-                    (click)="selectPlan(plan)"
-                    role="button"
-                    tabindex="0"
-                    (keydown.enter)="selectPlan(plan)"
-                  >
-                    <div class="plan-card-header">
-                      <span class="plan-name">{{ plan.name }}</span>
-                      @if (plan.id === 'PRO_ANNUAL') {
-                        <span class="plan-discount-tag">Ahorra 2 Meses</span>
-                      }
+              @if (plans.length === 0) {
+                <div class="plans-empty-region">
+                  <p>
+                    Aún no hay planes comerciales habilitados para <strong>{{ config()?.detectedCountryName || 'tu región' }}</strong>.
+                    Contacta a soporte o vuelve al panel para revisar las novedades de lanzamiento.
+                  </p>
+                  <a routerLink="/dashboard" class="btn btn-secondary">Volver al Panel</a>
+                </div>
+              } @else {
+                <div class="plans-grid">
+                  @for (plan of plans; track plan.id) {
+                    <div
+                      class="plan-card"
+                      [class.plan-selected]="selectedPlan()?.id === plan.id"
+                      (click)="selectPlan(plan)"
+                      role="button"
+                      tabindex="0"
+                      (keydown.enter)="selectPlan(plan)"
+                    >
+                      <div class="plan-card-header">
+                        <span class="plan-name">{{ plan.name }}</span>
+                        @if (plan.id === 'PRO_ANNUAL') {
+                          <span class="plan-discount-tag">Ahorra 2 Meses</span>
+                        }
+                      </div>
+                      <div class="plan-price-row">
+                        @if (plan.currencyCode === 'CLP' && plan.priceClp) {
+                          <span class="price-usd">${{ plan.priceClp | number:'1.0-0' }} CLP</span>
+                        } @else {
+                          <span class="price-usd">${{ plan.priceUsd }}</span>
+                        }
+                        <span class="price-period">/ {{ plan.durationDays }} días</span>
+                      </div>
+                      <p class="plan-desc">
+                        {{ plan.id === 'PRO_ANNUAL' ? 'Cobertura continua para la temporada competitiva completa.' : 'Flexibilidad mensual para mostrar el talento del atleta.' }}
+                      </p>
                     </div>
-                    <div class="plan-price-row">
-                      <span class="price-usd">${{ plan.priceUsd }}</span>
-                      <span class="price-period">/ {{ plan.durationDays }} días</span>
-                    </div>
-                    <p class="plan-desc">
-                      {{ plan.id === 'PRO_ANNUAL' ? 'Cobertura continua para la temporada competitiva completa.' : 'Flexibilidad mensual para mostrar el talento del atleta.' }}
-                    </p>
-                  </div>
-                }
-              </div>
+                  }
+                </div>
+              }
             }
           </section>
 
@@ -312,6 +378,30 @@
                 <p>
                   El código <strong>{{ appliedCoupon()?.code }}</strong> cubre la totalidad de la membresía Pro para <strong>{{ selectedAthlete()?.fullName }}</strong>. No requieres comprobante bancario ni pasarela.
                 </p>
+              </div>
+            </section>
+          } @else if (selectedMethod() === 'MERCADO_PAGO') {
+            <section class="checkout-card mp-flow-section">
+              <div class="mp-benefit-banner">
+                <div class="mp-logo-title">
+                  <span class="mp-brand-badge">Mercado Pago</span>
+                  <h3>Suscripción Recurrente en Pesos Chilenos (CLP)</h3>
+                </div>
+                <p>
+                  Paga de forma segura en el checkout oficial de Mercado Pago Chile con tarjeta de crédito, débito o dinero en cuenta.
+                  Puedes cancelar la renovación automática en cualquier momento desde tu panel sin perder los días ya pagados.
+                </p>
+              </div>
+
+              <div class="mp-details-grid">
+                <div class="mp-metric">
+                  <span class="quote-lbl">Periodicidad</span>
+                  <strong>{{ mercadoPagoRecurrenceLabel }}</strong>
+                </div>
+                <div class="mp-metric">
+                  <span class="quote-lbl">Monto a cobrar</span>
+                  <strong class="mp-amount-clp">${{ effectiveAmountClp | number:'1.0-0' }} CLP</strong>
+                </div>
               </div>
             </section>
           } @else if (selectedMethod() === 'VEXPAY') {
@@ -570,7 +660,13 @@
             <div class="summary-total-box">
               <span class="total-lbl">Total Final</span>
               <strong class="total-usd">
-                {{ isFreePromo ? '$0.00 USD (Bonificado)' : ('$' + (effectiveAmountUsd | number:'1.2-2') + ' USD') }}
+                @if (isFreePromo) {
+                  $0.00 (Bonificado)
+                } @else if (selectedMethod() === 'MERCADO_PAGO' || selectedPlan()?.currencyCode === 'CLP') {
+                  ${{ effectiveAmountClp | number:'1.0-0' }} CLP
+                } @else {
+                  ${{ effectiveAmountUsd | number:'1.2-2' }} USD
+                }
               </strong>
             </div>
 
@@ -586,6 +682,15 @@
                 </button>
               } @else if (allGatewaysDisabled()) {
                 <div class="maintenance-cta-note">Pasarelas temporalmente en mantenimiento</div>
+              } @else if (selectedMethod() === 'MERCADO_PAGO') {
+                <button
+                  type="button"
+                  class="btn btn-mp-cta btn-checkout-cta"
+                  [disabled]="isCreatingMercadoPago() || !selectedPlan()"
+                  (click)="startMercadoPagoCheckout()"
+                >
+                  {{ isCreatingMercadoPago() ? 'Conectando con Mercado Pago...' : 'Suscribirse con Mercado Pago' }}
+                </button>
               } @else if (selectedMethod() === 'VEXPAY') {
                 <button
                   type="button"

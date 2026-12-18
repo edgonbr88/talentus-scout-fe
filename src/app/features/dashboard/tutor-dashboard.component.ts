@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { AthleteService } from '../../core/services/athlete.service';
 import { VideoUploadService } from '../../core/services/video-upload.service';
 import { PaymentService } from '../../core/services/payment.service';
+import { AthleteSubscriptionStatusResponse } from '../../core/models/payment.model';
 import { AthleteSummary } from '../../core/models/athlete.model';
 import { AthleteVideoResponse } from '../../core/models/video.model';
 import { VideoUploaderComponent } from '../videos/video-uploader.component';
@@ -1506,6 +1507,38 @@ import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
         grid-template-columns: 1fr;
       }
     }
+
+    .badge-auto-renew-mp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 158, 227, 0.14);
+      border: 1px solid rgba(0, 158, 227, 0.4);
+      color: #38BDF8;
+    }
+
+    .btn-cancel-renewal {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FCD34D;
+    }
+
+    .btn-cancel-renewal:hover {
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .btn-danger-solid {
+      background: #EF4444;
+      color: #FFFFFF;
+      border: none;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      background: #DC2626;
+    }
   `]
 })
 export class TutorDashboardComponent implements OnInit, OnDestroy {
@@ -1538,6 +1571,12 @@ export class TutorDashboardComponent implements OnInit, OnDestroy {
 
   showIdentityModal = false;
   selectedAthleteForIdentity: AthleteSummary | null = null;
+
+  subscriptionStatuses: Record<string, AthleteSubscriptionStatusResponse> = {};
+  showCancelRenewalModal = false;
+  athleteToCancelRenewal: AthleteSummary | null = null;
+  isCancellingRenewal = false;
+  cancelRenewalError: string | null = null;
   identityDocType = 'PARTIDA_NACIMIENTO';
   identityDocNumber = '';
   identityFile: File | null = null;
@@ -1689,6 +1728,19 @@ export class TutorDashboardComponent implements OnInit, OnDestroy {
         this.athletes = athletes || [];
         if (this.athletes.length > 0) {
           this.loadVideosForAthlete(this.athletes[0].id);
+          for (const a of this.athletes) {
+            if (a.subscriptionStatus === 'ACTIVE') {
+              const status$ = this.paymentService.getAthleteSubscriptionStatus?.(a.id);
+              status$?.subscribe({
+                next: (status) => {
+                  this.subscriptionStatuses[a.id] = status;
+                },
+                error: () => {
+                  // No bloquear carga del dashboard si falla el detalle de suscripción
+                }
+              });
+            }
+          }
         }
       },
       error: () => {
@@ -1874,6 +1926,53 @@ export class TutorDashboardComponent implements OnInit, OnDestroy {
     if (this.document?.body) {
       this.document.body.style.overflow = '';
     }
+  }
+
+  openCancelRenewalModal(athlete: AthleteSummary): void {
+    this.athleteToCancelRenewal = athlete;
+    this.cancelRenewalError = null;
+    this.showCancelRenewalModal = true;
+    if (this.document?.body) {
+      this.document.body.style.overflow = 'hidden';
+    }
+  }
+
+  closeCancelRenewalModal(): void {
+    if (this.isCancellingRenewal) return;
+    this.showCancelRenewalModal = false;
+    this.athleteToCancelRenewal = null;
+    this.cancelRenewalError = null;
+    if (this.document?.body) {
+      this.document.body.style.overflow = '';
+    }
+  }
+
+  confirmCancelRenewal(): void {
+    const athlete = this.athleteToCancelRenewal;
+    if (!athlete || this.isCancellingRenewal) return;
+    this.isCancellingRenewal = true;
+    this.cancelRenewalError = null;
+
+    this.paymentService.cancelMercadoPagoAutoRenewal(athlete.id).subscribe({
+      next: (res) => {
+        this.isCancellingRenewal = false;
+        const current = this.subscriptionStatuses[athlete.id];
+        if (current) {
+          this.subscriptionStatuses[athlete.id] = {
+            ...current,
+            autoRenew: false,
+            canCancelRenewal: false,
+            externalStatus: res.externalStatus
+          };
+        }
+        this.lastUploadedNotice = res.message;
+        this.closeCancelRenewalModal();
+      },
+      error: (err) => {
+        this.isCancellingRenewal = false;
+        this.cancelRenewalError = err.error?.detail || err.error?.message || 'No se pudo cancelar la renovación automática.';
+      }
+    });
   }
 
   openIdentityModal(athlete: AthleteSummary): void {

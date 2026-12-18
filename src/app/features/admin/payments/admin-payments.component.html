@@ -32,8 +32,18 @@
             ⚡ {{ summary()?.vexpayApprovedCount }} VexPay
           </span>
         }
+        @if ((summary()?.mercadoPagoApprovedCount || 0) > 0) {
+          <span class="metric-indicator indicator-mp">
+            🇨🇱 {{ summary()?.mercadoPagoApprovedCount }} Mercado Pago
+          </span>
+        }
       </div>
-      <p class="metric-desc">Ingresos consolidados por planes Pro (Mensual y Anual).</p>
+      <p class="metric-desc">
+        Ingresos consolidados por planes Pro.
+        @if ((summary()?.totalRevenueClp || 0) > 0) {
+          <span> · Chile: <strong>${{ summary()?.totalRevenueClp | number:'1.0-0' }} CLP</strong></span>
+        }
+      </p>
     </div>
 
     <div class="metric-card">
@@ -267,6 +277,7 @@
             (change)="onFilterChange()"
             >
             <option value="ALL">Todos los Métodos</option>
+            <option value="MERCADO_PAGO">Mercado Pago (Chile CLP)</option>
             <option value="VEXPAY">VexPay (Automatizado)</option>
             <option value="PAGO_MOVIL">Pago Móvil (Bs)</option>
             <option value="BINANCE_PAY">Binance Pay (USDT)</option>
@@ -290,6 +301,14 @@
           </select>
         </div>
         <div class="history-actions-right">
+          <button
+            (click)="reconcileMercadoPago()"
+            [disabled]="isReconcilingMercadoPago()"
+            class="btn btn-secondary btn-sm"
+            type="button"
+            >
+            {{ isReconcilingMercadoPago() ? 'Conciliando MP...' : '↻ Conciliar Mercado Pago' }}
+          </button>
           <button
             (click)="reconcileVexPay()"
             [disabled]="isReconcilingVexPay()"
@@ -339,8 +358,9 @@
                       [class.chip-binance]="item.method === 'BINANCE_PAY'"
                       [class.chip-zelle]="item.method === 'ZELLE'"
                       [class.chip-vexpay]="item.method === 'VEXPAY'"
+                      [class.chip-mp]="item.method === 'MERCADO_PAGO'"
                       >
-                      {{ item.method === 'VEXPAY' ? '⚡ VexPay' : (item.method === 'BINANCE_PAY' ? '🟡 Binance Pay' : (item.method === 'ZELLE' ? '🟣 Zelle (USD)' : '🇻🇪 Pago Móvil')) }}
+                      {{ item.method === 'MERCADO_PAGO' ? '🇨🇱 Mercado Pago' : (item.method === 'VEXPAY' ? '⚡ VexPay' : (item.method === 'BINANCE_PAY' ? '🟡 Binance Pay' : (item.method === 'ZELLE' ? '🟣 Zelle (USD)' : '🇻🇪 Pago Móvil'))) }}
                     </span>
                     @if (item.vexpaySubMethod) {
                       <span class="submethod-tag">{{ item.vexpaySubMethod }}</span>
@@ -356,9 +376,14 @@
                     <span class="badge badge-plan-table">{{ item.planName }}</span>
                   </td>
                   <td class="cell-amount">
-                    <div><strong>${{ item.amountUsd | number:'1.2-2' }} USD</strong></div>
-                    @if (item.amountVes) {
-                      <small class="text-muted">{{ item.amountVes | number:'1.2-2' }} Bs.</small>
+                    @if (item.amountClp) {
+                      <div><strong>${{ item.amountClp | number:'1.0-0' }} CLP</strong></div>
+                      <small class="text-muted">Ref. ${{ item.amountUsd | number:'1.2-2' }} USD</small>
+                    } @else {
+                      <div><strong>${{ item.amountUsd | number:'1.2-2' }} USD</strong></div>
+                      @if (item.amountVes) {
+                        <small class="text-muted">{{ item.amountVes | number:'1.2-2' }} Bs.</small>
+                      }
                     }
                   </td>
                   <td>
@@ -700,6 +725,23 @@
                   />
               </div>
             </div>
+            <div class="gateway-countries-block">
+              <div class="countries-header-row">
+                <span class="countries-lbl">Disponibilidad por país:</span>
+                <button type="button" class="chip-country-toggle" [class.chip-active]="isGatewayUniversal('PM')" (click)="toggleGatewayUniversal('PM')">
+                  🌍 Universal (Todos)
+                </button>
+              </div>
+              @if (!isGatewayUniversal('PM')) {
+                <div class="countries-chips-wrap">
+                  @for (c of availableCountries; track c.code) {
+                    <button type="button" class="chip-country" [class.chip-active]="isGatewayCountrySelected('PM', c.code)" (click)="toggleGatewayCountry('PM', c.code)">
+                      {{ c.label }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
             <div class="config-card-footer">
               <span class="status-indicator-dot" [class.dot-online]="pmEnabledInput"></span>
               <span class="footer-note">
@@ -818,6 +860,23 @@
                 </div>
               </div>
             </div>
+            <div class="gateway-countries-block">
+              <div class="countries-header-row">
+                <span class="countries-lbl">Disponibilidad por país:</span>
+                <button type="button" class="chip-country-toggle" [class.chip-active]="isGatewayUniversal('BINANCE')" (click)="toggleGatewayUniversal('BINANCE')">
+                  🌍 Universal (Todos)
+                </button>
+              </div>
+              @if (!isGatewayUniversal('BINANCE')) {
+                <div class="countries-chips-wrap">
+                  @for (c of availableCountries; track c.code) {
+                    <button type="button" class="chip-country" [class.chip-active]="isGatewayCountrySelected('BINANCE', c.code)" (click)="toggleGatewayCountry('BINANCE', c.code)">
+                      {{ c.label }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
             <div class="config-card-footer">
               <span class="status-indicator-dot" [class.dot-online]="binanceEnabledInput"></span>
               <span class="footer-note">
@@ -933,6 +992,23 @@
                 </div>
               </div>
             </div>
+            <div class="gateway-countries-block">
+              <div class="countries-header-row">
+                <span class="countries-lbl">Disponibilidad por país:</span>
+                <button type="button" class="chip-country-toggle" [class.chip-active]="isGatewayUniversal('ZELLE')" (click)="toggleGatewayUniversal('ZELLE')">
+                  🌍 Universal (Todos)
+                </button>
+              </div>
+              @if (!isGatewayUniversal('ZELLE')) {
+                <div class="countries-chips-wrap">
+                  @for (c of availableCountries; track c.code) {
+                    <button type="button" class="chip-country" [class.chip-active]="isGatewayCountrySelected('ZELLE', c.code)" (click)="toggleGatewayCountry('ZELLE', c.code)">
+                      {{ c.label }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
             <div class="config-card-footer">
               <span class="status-indicator-dot" [class.dot-online]="zelleEnabledInput"></span>
               <span class="footer-note">
@@ -972,10 +1048,86 @@
                 <strong>{{ gatewaySettings()?.vexpayLivemode ? '🟢 Producción (Live)' : '🧪 Sandbox (Test)' }}</strong>
               </div>
             </div>
+            <div class="gateway-countries-block">
+              <div class="countries-header-row">
+                <span class="countries-lbl">Disponibilidad por país:</span>
+                <button type="button" class="chip-country-toggle" [class.chip-active]="isGatewayUniversal('VEXPAY')" (click)="toggleGatewayUniversal('VEXPAY')">
+                  🌍 Universal (Todos)
+                </button>
+              </div>
+              @if (!isGatewayUniversal('VEXPAY')) {
+                <div class="countries-chips-wrap">
+                  @for (c of availableCountries; track c.code) {
+                    <button type="button" class="chip-country" [class.chip-active]="isGatewayCountrySelected('VEXPAY', c.code)" (click)="toggleGatewayCountry('VEXPAY', c.code)">
+                      {{ c.label }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
             <div class="config-card-footer">
               <span class="status-indicator-dot" [class.dot-online]="vexpayEnabledInput"></span>
               <span class="footer-note">
                 {{ vexpayEnabledInput ? 'Las llaves privadas se administran exclusivamente en variables de entorno del backend.' : 'Opción VexPay deshabilitada temporalmente en el checkout de tutores y atletas.' }}
+              </span>
+            </div>
+          </article>
+
+          <!-- BLOQUE 5: MERCADO PAGO (CHILE CLP) - TS-99 -->
+          <article class="bento-config-card mp-card">
+            <div class="config-card-header">
+              <div class="card-title-group">
+                <span class="badge badge-mp">🇨🇱 SUSCRIPCIONES CHILE (CLP)</span>
+                <h3 class="config-title">Mercado Pago Subscriptions</h3>
+              </div>
+              <div class="switch-toggle-wrap">
+                <label class="switch-toggle" [attr.aria-label]="mercadoPagoEnabledInput ? 'Desactivar Mercado Pago' : 'Activar Mercado Pago'">
+                  <input type="checkbox" [(ngModel)]="mercadoPagoEnabledInput" />
+                  <span class="slider"></span>
+                </label>
+                <span class="toggle-status-text" [class.status-active]="mercadoPagoEnabledInput">
+                  {{ mercadoPagoEnabledInput ? 'Activo en Checkout' : 'Pausado' }}
+                </span>
+              </div>
+            </div>
+            <p class="config-desc">
+              Cobros recurrentes automáticos en pesos chilenos (CLP) con tarjeta de crédito, débito y dinero en cuenta mediante checkout hospedado y webhooks HMAC.
+            </p>
+            <div class="vexpay-status-grid">
+              <div class="vexpay-status-pill">
+                <span class="vexpay-pill-lbl">Credencial en Servidor</span>
+                <strong [class.text-ok]="gatewaySettings()?.mercadoPagoConfigured" [class.text-warn]="!gatewaySettings()?.mercadoPagoConfigured">
+                  {{ gatewaySettings()?.mercadoPagoConfigured ? '✓ Access Token Configurado' : '⚠ Pendiente (MP_ACCESS_TOKEN)' }}
+                </strong>
+              </div>
+              <div class="vexpay-status-pill">
+                <span class="vexpay-pill-lbl">Entorno Activo</span>
+                <strong>{{ gatewaySettings()?.mercadoPagoLivemode ? '🟢 Producción (APP_USR)' : '🧪 Sandbox (TEST)' }}</strong>
+              </div>
+            </div>
+            <div class="gateway-countries-block">
+              <div class="countries-header-row">
+                <span class="countries-lbl">Disponibilidad por país:</span>
+                <button type="button" class="chip-country-toggle" [class.chip-active]="isGatewayUniversal('MP')" (click)="toggleGatewayUniversal('MP')">
+                  🌍 Universal (Todos)
+                </button>
+              </div>
+              @if (!isGatewayUniversal('MP')) {
+                <div class="countries-chips-wrap">
+                  @for (c of availableCountries; track c.code) {
+                    <button type="button" class="chip-country" [class.chip-active]="isGatewayCountrySelected('MP', c.code)" (click)="toggleGatewayCountry('MP', c.code)">
+                      {{ c.label }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+            <div class="config-card-footer">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="reconcileMercadoPago()" [disabled]="isReconcilingMercadoPago()">
+                {{ isReconcilingMercadoPago() ? 'Conciliando...' : '↻ Conciliar Mercado Pago' }}
+              </button>
+              <span class="footer-note">
+                {{ mercadoPagoEnabledInput ? 'Visible únicamente para los países seleccionados.' : 'Mercado Pago deshabilitado en el checkout.' }}
               </span>
             </div>
           </article>
@@ -1266,6 +1418,20 @@
                     <span class="feature-text">Descarga de Hoja de Vida (CV en PDF)</span>
                   </div>
                 </div>
+                @if (plan.countryConfigs?.length) {
+                  <div class="plan-countries-chips">
+                    @for (cc of plan.countryConfigs; track cc.countryCode) {
+                      <span class="plan-country-chip">
+                        {{ cc.countryCode }} ·
+                        @if (cc.localPrice !== null && cc.localPrice !== undefined) {
+                          ${{ cc.localPrice | number:(cc.currencyCode === 'CLP' ? '1.0-0' : '1.2-2') }} {{ cc.currencyCode }}
+                        } @else {
+                          Auto {{ cc.currencyCode }}
+                        }
+                      </span>
+                    }
+                  </div>
+                }
               </div>
               <div class="plan-card-footer">
                 <div class="plan-toggle-wrap">
@@ -1398,6 +1564,38 @@
                     <span class="benefit-desc">Disponible inmediatamente para tutores en el checkout y selector de suscripción.</span>
                   </div>
                 </label>
+              </div>
+            </div>
+            <!-- PAÍSES Y PRECIOS HABILITADOS (TS-99) -->
+            <div class="form-group col-span-2">
+              <label class="input-label">Países y precios habilitados <span class="required">*</span></label>
+              <span class="input-help">Selecciona en qué países está disponible este plan. En Chile (CL), el precio CLP es opcional (sin decimales) para usar conversión automática desde USD.</span>
+              <div class="plan-countries-editor">
+                @for (c of availableCountries; track c.code) {
+                  <div class="plan-country-row" [class.row-enabled]="isPlanCountryEnabled(c.code)">
+                    <label class="country-check-label">
+                      <input
+                        type="checkbox"
+                        [checked]="isPlanCountryEnabled(c.code)"
+                        (change)="togglePlanCountry(c.code, c.defaultCurrency)"
+                      />
+                      <span>{{ c.label }}</span>
+                    </label>
+                    @if (getPlanCountryConfig(c.code); as cfg) {
+                      <div class="country-price-inputs">
+                        <span class="currency-pill">{{ cfg.currencyCode }}</span>
+                        <input
+                          type="number"
+                          class="input-control input-sm"
+                          [step]="cfg.currencyCode === 'CLP' ? '1' : '0.01'"
+                          min="0"
+                          [(ngModel)]="cfg.localPrice"
+                          [placeholder]="cfg.currencyCode === 'CLP' ? 'Auto (USD × tasa)' : 'Precio ' + cfg.currencyCode"
+                        />
+                      </div>
+                    }
+                  </div>
+                }
               </div>
             </div>
           </div>

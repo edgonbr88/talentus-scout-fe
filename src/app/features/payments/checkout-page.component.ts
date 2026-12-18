@@ -9,6 +9,7 @@ import { AthleteSummary } from '../../core/models/athlete.model';
 import {
   BcvRateResponse,
   CreateBinanceOrderResponse,
+  MercadoPagoSubscriptionVerifyResponse,
   PaymentConfigResponse,
   PaymentTransactionResponse,
   SubscriptionPlanDto,
@@ -32,7 +33,7 @@ export class CheckoutPageComponent implements OnInit {
   readonly selectedAthlete = signal<AthleteSummary | null>(null);
 
   // Método de pago seleccionado
-  readonly selectedMethod = signal<'PAGO_MOVIL' | 'BINANCE_PAY' | 'ZELLE' | 'VEXPAY'>('PAGO_MOVIL');
+  readonly selectedMethod = signal<'PAGO_MOVIL' | 'BINANCE_PAY' | 'ZELLE' | 'VEXPAY' | 'MERCADO_PAGO'>('PAGO_MOVIL');
 
   // Estados de datos
   readonly config = signal<PaymentConfigResponse | null>(null);
@@ -83,13 +84,19 @@ export class CheckoutPageComponent implements OnInit {
   readonly vexPayQuoteError = signal<string | null>(null);
   readonly isCreatingVexPaySession = signal<boolean>(false);
 
+  // Estados de Mercado Pago (Chile)
+  readonly isCreatingMercadoPago = signal<boolean>(false);
+  readonly isVerifyingMercadoPago = signal<boolean>(false);
+  readonly mpVerifyResult = signal<MercadoPagoSubscriptionVerifyResponse | null>(null);
+
   readonly allGatewaysDisabled = computed(() => {
     const cfg = this.config();
     if (!cfg) return false;
     return cfg.pagoMovilEnabled === false
       && cfg.binanceManualEnabled === false
       && cfg.zelleEnabled === false
-      && cfg.vexpayEnabled === false;
+      && cfg.vexpayEnabled === false
+      && cfg.mercadoPagoEnabled !== true;
   });
 
   readonly popularBanks = [
@@ -108,6 +115,7 @@ export class CheckoutPageComponent implements OnInit {
     if (couponParam && couponParam.trim()) {
       this.couponInput = couponParam.trim().toUpperCase();
     }
+    this.handleMercadoPagoReturnIfPresent();
     this.loadCheckoutData();
   }
 
@@ -141,13 +149,17 @@ export class CheckoutPageComponent implements OnInit {
           this.selectedPlan.set(defaultPlan);
         }
 
-        if (config.pagoMovilEnabled !== false) {
+        if (config.detectedCountryCode === 'CL' && config.mercadoPagoEnabled) {
+          this.selectedMethod.set('MERCADO_PAGO');
+        } else if (config.pagoMovilEnabled !== false) {
           this.selectedMethod.set('PAGO_MOVIL');
         } else if (config.vexpayEnabled !== false) {
           this.selectedMethod.set('VEXPAY');
           if (this.selectedAthlete()) {
             this.loadVexPayQuote();
           }
+        } else if (config.mercadoPagoEnabled) {
+          this.selectedMethod.set('MERCADO_PAGO');
         } else if (config.binanceManualEnabled !== false) {
           this.selectedMethod.set('BINANCE_PAY');
         } else if (config.zelleEnabled !== false) {
@@ -180,11 +192,12 @@ export class CheckoutPageComponent implements OnInit {
     }
   }
 
-  setMethod(method: 'PAGO_MOVIL' | 'BINANCE_PAY' | 'ZELLE' | 'VEXPAY'): void {
+  setMethod(method: 'PAGO_MOVIL' | 'BINANCE_PAY' | 'ZELLE' | 'VEXPAY' | 'MERCADO_PAGO'): void {
     if (method === 'PAGO_MOVIL' && this.config()?.pagoMovilEnabled === false) return;
     if (method === 'BINANCE_PAY' && this.config()?.binanceManualEnabled === false) return;
     if (method === 'ZELLE' && this.config()?.zelleEnabled === false) return;
     if (method === 'VEXPAY' && this.config()?.vexpayEnabled === false) return;
+    if (method === 'MERCADO_PAGO' && !this.config()?.mercadoPagoEnabled) return;
 
     this.selectedMethod.set(method);
     this.errorMessage.set(null);
@@ -234,6 +247,51 @@ export class CheckoutPageComponent implements OnInit {
     const rate = this.bcvRate();
     if (!rate || !rate.officialRate) return 0;
     return Number((this.effectiveAmountUsd * rate.officialRate).toFixed(2));
+  }
+
+  get activeCurrencyLabel(): string {
+    const country = this.config()?.detectedCountryCode;
+    if (country === 'CL' || this.selectedPlan()?.currencyCode === 'CLP') {
+      return 'CLP';
+    }
+    return 'USD / Bs';
+  }
+
+  get baseAmountClp(): number {
+    const plan = this.selectedPlan();
+    if (!plan) return 0;
+    if (plan.priceClp && plan.priceClp > 0) {
+      return Math.round(plan.priceClp);
+    }
+    const fallbackRate = this.config()?.clpFallbackRate || 950;
+    return Math.round((plan.priceUsd || 0) * fallbackRate);
+  }
+
+  get discountAmountClp(): number {
+    const coupon = this.appliedCoupon();
+    const baseClp = this.baseAmountClp;
+    if (!coupon || !coupon.valid || baseClp <= 0) return 0;
+    if (coupon.isFreePromo) return baseClp;
+    if (coupon.discountType === 'PERCENTAGE' && coupon.discountValue) {
+      return Math.round(baseClp * (coupon.discountValue / 100));
+    }
+    const planUsd = this.selectedPlan()?.priceUsd || 0;
+    const rate = planUsd > 0 ? baseClp / planUsd : (this.config()?.clpFallbackRate || 950);
+    return Math.min(baseClp, Math.round((coupon.discountAmountUsd || 0) * rate));
+  }
+
+  get effectiveAmountClp(): number {
+    return Math.max(0, this.baseAmountClp - this.discountAmountClp);
+  }
+
+  get mercadoPagoRecurrenceLabel(): string {
+    const days = this.selectedPlan()?.durationDays || 30;
+    if (days === 365 || days === 360) return 'Cada 12 meses (anual)';
+    if (days % 30 === 0) {
+      const months = days / 30;
+      return months === 1 ? 'Cada 1 mes' : `Cada ${months} meses`;
+    }
+    return `Cada ${days} días`;
   }
 
   applyCoupon(): void {
@@ -598,8 +656,83 @@ export class CheckoutPageComponent implements OnInit {
     }
   }
 
+  // --- Flujo Mercado Pago Suscripciones (Chile) ---
+
+  startMercadoPagoCheckout(): void {
+    const athlete = this.selectedAthlete();
+    const plan = this.selectedPlan();
+    if (!athlete || !plan) {
+      this.errorMessage.set('Por favor selecciona un atleta y un plan antes de continuar.');
+      return;
+    }
+
+    this.isCreatingMercadoPago.set(true);
+    this.errorMessage.set(null);
+
+    this.paymentService.createMercadoPagoSubscription({
+      athleteId: athlete.id,
+      planId: plan.id,
+      discountCode: this.appliedCoupon()?.code
+    }).subscribe({
+      next: (res) => {
+        this.isCreatingMercadoPago.set(false);
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem('mp_pending_preapproval', res.preapprovalId);
+          }
+        } catch {
+          // Ignorar si sessionStorage no está disponible
+        }
+        this.redirectToCheckout(res.initPoint);
+      },
+      error: (err) => {
+        this.isCreatingMercadoPago.set(false);
+        this.errorMessage.set(err.error?.detail || err.error?.message || 'No se pudo iniciar la suscripción con Mercado Pago.');
+      }
+    });
+  }
+
+  private handleMercadoPagoReturnIfPresent(): void {
+    const qp = this.route.snapshot?.queryParamMap;
+    if (!qp) return;
+    const paymentFlag = qp.get('payment');
+    let preapprovalId = qp.get('preapproval_id') || '';
+
+    if (!preapprovalId && paymentFlag === 'mp_return') {
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          preapprovalId = sessionStorage.getItem('mp_pending_preapproval') || '';
+        }
+      } catch {
+        preapprovalId = '';
+      }
+    }
+
+    if (paymentFlag === 'mp_return' && preapprovalId) {
+      this.isVerifyingMercadoPago.set(true);
+      this.paymentService.verifyMercadoPagoSubscription(preapprovalId).subscribe({
+        next: (res) => {
+          this.isVerifyingMercadoPago.set(false);
+          this.mpVerifyResult.set(res);
+          try {
+            if (typeof sessionStorage !== 'undefined') {
+              sessionStorage.removeItem('mp_pending_preapproval');
+            }
+          } catch {
+            // noop
+          }
+        },
+        error: (err) => {
+          this.isVerifyingMercadoPago.set(false);
+          this.errorMessage.set(err.error?.detail || err.error?.message || 'No se pudo verificar el retorno de Mercado Pago.');
+        }
+      });
+    }
+  }
+
   startAnotherPayment(): void {
     this.completedTransaction.set(null);
+    this.mpVerifyResult.set(null);
     this.errorMessage.set(null);
     this.referenceNumber = '';
     this.binanceReference = '';

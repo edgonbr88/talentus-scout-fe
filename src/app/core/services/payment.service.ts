@@ -23,7 +23,12 @@ import {
   CreateVexPaySessionRequest,
   CreateVexPaySessionResponse,
   VexPaySessionVerifyResponse,
-  VexPayReconciliationResponse
+  VexPayReconciliationResponse,
+  CreateMercadoPagoSubscriptionRequest,
+  CreateMercadoPagoSubscriptionResponse,
+  MercadoPagoSubscriptionVerifyResponse,
+  CancelAutoRenewalResponse,
+  MercadoPagoReconciliationResponse
 } from '../models/payment.model';
 
 @Injectable({
@@ -208,6 +213,30 @@ export class PaymentService {
 
   reconcileVexPayPayments(): Observable<VexPayReconciliationResponse> {
     return this.http.post<VexPayReconciliationResponse>('/api/v1/admin/payments/vexpay/reconcile', {});
+  }
+
+  // --- Integración Mercado Pago Suscripciones Chile (TS-99) ---
+
+  createMercadoPagoSubscription(request: CreateMercadoPagoSubscriptionRequest): Observable<CreateMercadoPagoSubscriptionResponse> {
+    return this.http.post<CreateMercadoPagoSubscriptionResponse>('/api/v1/payments/mercado-pago/subscriptions', request);
+  }
+
+  verifyMercadoPagoSubscription(preapprovalId: string): Observable<MercadoPagoSubscriptionVerifyResponse> {
+    return this.http.post<MercadoPagoSubscriptionVerifyResponse>(
+      `/api/v1/payments/mercado-pago/subscriptions/${encodeURIComponent(preapprovalId)}/verify`,
+      {}
+    );
+  }
+
+  cancelMercadoPagoAutoRenewal(athleteId: string): Observable<CancelAutoRenewalResponse> {
+    return this.http.post<CancelAutoRenewalResponse>(
+      `/api/v1/payments/mercado-pago/subscriptions/${encodeURIComponent(athleteId)}/cancel`,
+      {}
+    );
+  }
+
+  reconcileMercadoPagoPayments(): Observable<MercadoPagoReconciliationResponse> {
+    return this.http.post<MercadoPagoReconciliationResponse>('/api/v1/admin/payments/mercado-pago/reconcile', {});
   }
 }
 
