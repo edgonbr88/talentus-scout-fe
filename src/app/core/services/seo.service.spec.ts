@@ -75,4 +75,24 @@ describe('SeoService', () => {
     expect(metaService.getTag('property="og:title"')?.content).toContain('Voleibol • Líbero');
     expect(metaService.getTag('property="og:description"')?.content).toContain('Voleibol');
   });
+
+  it('should omit primaryPosition="Tennis" from SEO tags for TENNIS athletes (TS-101)', () => {
+    service.setAthleteProfileMeta({
+      ...mockAthlete,
+      sportCode: 'TENNIS',
+      sportName: 'Tenis',
+      lateralityLabel: 'Mano hábil',
+      primaryPosition: 'Tennis',
+      sportAttributes: {
+        backhandType: 'DOS_MANOS',
+        preferredSurface: 'ARCILLA',
+        utrRanking: 8.4
+      }
+    });
+
+    expect(titleService.getTitle()).toContain('Tenis • UTR 8.4');
+    expect(titleService.getTitle()).not.toContain('• Tennis');
+    expect(metaService.getTag('property="og:description"')?.content).toContain('Tenis');
+    expect(metaService.getTag('property="og:description"')?.content).not.toContain(', Tennis');
+  });
 });

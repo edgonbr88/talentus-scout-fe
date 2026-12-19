@@ -42,6 +42,12 @@ export class ScoutDirectoryService {
     if (filters.preferredFoot) {
       params = params.set('preferredFoot', filters.preferredFoot);
     }
+    if (filters.backhandType) {
+      params = params.set('backhandType', filters.backhandType);
+    }
+    if (filters.preferredSurface) {
+      params = params.set('preferredSurface', filters.preferredSurface);
+    }
     if (filters.clubId) {
       params = params.set('clubId', filters.clubId);
     }

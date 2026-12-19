@@ -158,8 +158,10 @@
                     }
                   </div>
                   <div class="athlete-specs">
-                    <span class="spec-position">{{ athlete.primaryPosition }}</span>
-                    <span class="spec-dot">·</span>
+                    @if (athlete.sportCode !== 'TENNIS') {
+                      <span class="spec-position">{{ athlete.primaryPosition }}</span>
+                      <span class="spec-dot">·</span>
+                    }
                     <span class="spec-age">{{ athlete.age }} años</span>
                     <span class="spec-dot">·</span>
                     <span class="spec-foot">{{ athlete.lateralityLabel || 'Pierna hábil' }}: {{ athlete.preferredFoot }}</span>

@@ -27,6 +27,10 @@ describe('ScoutDirectoryComponent', () => {
     {
       code: 'BASKETBALL', name: 'Baloncesto', lateralityLabel: 'Perfil hábil', displayOrder: 2,
       positions: [{ id: 'p-2', name: 'Base (Point Guard)', displayOrder: 1 }]
+    },
+    {
+      code: 'TENNIS', name: 'Tenis', lateralityLabel: 'Mano hábil', displayOrder: 7,
+      positions: [{ id: 'p-7', name: 'Tennis', displayOrder: 1 }]
     }
   ];
 
@@ -435,5 +439,77 @@ describe('ScoutDirectoryComponent', () => {
     component.saveScoutSports();
     expect(scoutNetworkServiceSpy.updateMyInterestedSports).toHaveBeenCalledWith(['FOOTBALL', 'BASKETBALL']);
     expect(component.isSportsModalOpen()).toBeFalse();
+  });
+
+  it('debe ocultar filtro de posición y mostrar filtros de revés y superficie cuando Tenis está activo (TS-101)', () => {
+    authService.currentUser.set({
+      id: 'u-scout-tennis',
+      email: 'tennis@scout.test',
+      fullName: 'Scout Tenis',
+      role: 'SCOUT' as any,
+      interestedSportCodes: ['TENNIS'],
+      interestedSportNames: ['Tenis']
+    });
+    directoryServiceSpy.getDirectory.and.returnValue(of({
+      content: [
+        {
+          id: 'ath-tennis-1',
+          firstName: 'Camila',
+          lastName: 'Herrera',
+          birthDate: '2010-06-15',
+          birthYear: 2010,
+          category: 'Sub-17',
+          sportCode: 'TENNIS',
+          sportName: 'Tenis',
+          lateralityLabel: 'Mano hábil',
+          primaryPosition: 'Tennis',
+          preferredFoot: 'DERECHO',
+          sportAttributes: {
+            backhandType: 'DOS_MANOS',
+            preferredSurface: 'ARCILLA',
+            utrRanking: 8.4
+          },
+          nationality: 'Venezuela',
+          hasEuropeanPassport: false,
+          slug: 'camila-herrera',
+          verifiedBadgesCount: 1,
+          hasVideo: false,
+          updatedAt: '2026-12-19T12:00:00Z'
+        }
+      ],
+      totalElements: 1,
+      totalPages: 1,
+      size: 12,
+      number: 0,
+      first: true,
+      last: true,
+      empty: false
+    }));
+
+    component.ngOnInit();
+    component.showAdvancedFilters.set(true);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(component.isTennisFilterActive).toBeTrue();
+    expect(compiled.querySelector('#posFilter')).toBeNull();
+    expect(compiled.querySelector('#backhandFilter')).toBeTruthy();
+    expect(compiled.querySelector('#surfaceFilter')).toBeTruthy();
+
+    const topBadge = compiled.querySelector('.card-topbar .position-badge')?.textContent?.trim();
+    expect(topBadge).toBe('UTR 8.4');
+    expect(compiled.textContent).toContain('Revés: Dos manos');
+    expect(compiled.textContent).toContain('Arcilla');
+
+    directoryServiceSpy.getDirectory.calls.reset();
+    component.selectedBackhandType.set('DOS_MANOS');
+    component.selectedPreferredSurface.set('ARCILLA');
+    component.onFilterChange();
+
+    expect(directoryServiceSpy.getDirectory).toHaveBeenCalledWith(jasmine.objectContaining({
+      primaryPosition: null,
+      backhandType: 'DOS_MANOS',
+      preferredSurface: 'ARCILLA'
+    }));
   });
 });

@@ -66,7 +66,7 @@ describe('LandingComponent (TS-25 / TS-98)', () => {
     const sportPills = Array.from(compiled.querySelectorAll('.hero-sports-strip .sport-pill-btn')).map(
       (el) => el.textContent?.trim()
     );
-    expect(sportPills).toEqual(['Fútbol', 'Futsal', 'Voleibol', 'Básquetbol', 'Béisbol', 'Waterpolo']);
+    expect(sportPills).toEqual(['Fútbol', 'Futsal', 'Voleibol', 'Básquetbol', 'Béisbol', 'Waterpolo', 'Tenis']);
   });
 
   it('should switch the interactive Bento athlete preview when selecting another discipline', () => {
@@ -83,6 +83,18 @@ describe('LandingComponent (TS-25 / TS-98)', () => {
     expect(component.selectedSportCode()).toBe('VOLLEYBALL');
     expect(compiled.querySelector('.mock-name')?.textContent?.trim()).toBe('Sofía Rojas');
     expect(compiled.querySelector('.mock-sport-chip')?.textContent?.trim()).toBe('Voleibol');
+    expect(compiled.querySelector('.mock-club')?.textContent).toContain('Mano hábil');
+
+    const tennisBtn = Array.from(compiled.querySelectorAll('.hero-sports-strip .sport-pill-btn'))
+      .find((el) => el.textContent?.trim() === 'Tenis') as HTMLButtonElement;
+    expect(tennisBtn).toBeTruthy();
+
+    tennisBtn.click();
+    fixture.detectChanges();
+
+    expect(component.selectedSportCode()).toBe('TENNIS');
+    expect(compiled.querySelector('.mock-name')?.textContent?.trim()).toBe('Camila Herrera');
+    expect(compiled.querySelector('.mock-sport-chip')?.textContent?.trim()).toBe('Tenis');
     expect(compiled.querySelector('.mock-club')?.textContent).toContain('Mano hábil');
   });
 

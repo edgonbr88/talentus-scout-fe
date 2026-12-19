@@ -1,3 +1,5 @@
+import { TennisSportAttributes } from './sport.model';
+
 export interface AthleteSummary {
   id: string;
   firstName: string;
@@ -11,6 +13,7 @@ export interface AthleteSummary {
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
+  sportAttributes?: TennisSportAttributes | null;
   nationality?: string;
   secondaryPassports?: string;
   currentClub?: ClubDto;
@@ -52,6 +55,7 @@ export interface UpdateAthleteRequest {
   primaryPosition?: string;
   secondaryPosition?: string;
   preferredFoot?: string;
+  sportAttributes?: TennisSportAttributes | null;
   currentClubId?: string | null;
   federationLicenseNumber?: string;
   secondaryPassports?: string;
@@ -123,6 +127,7 @@ export interface PublicAthleteResponse {
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
+  sportAttributes?: TennisSportAttributes | null;
   nationality: string;
   secondaryPassports?: string;
   profilePhotoUrl?: string;
@@ -145,6 +150,7 @@ export interface CreateAthleteRequest {
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
+  sportAttributes?: TennisSportAttributes | null;
   nationality?: string;
   secondaryPassports?: string;
   currentClubId?: string;

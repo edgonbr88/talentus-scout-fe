@@ -1,3 +1,5 @@
+import { TennisSportAttributes } from './sport.model';
+
 export type BulkImportSourceType = 'FILE_EXCEL' | 'FILE_CSV' | 'GOOGLE_SHEET';
 export type BulkImportStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 
@@ -53,6 +55,7 @@ export interface ScoutIndividualAthleteRequest {
   posicionPrincipal: string;
   posicionSecundaria?: string | null;
   pieDominante?: string | null;
+  sportAttributes?: TennisSportAttributes | null;
   nacionalidad?: string | null;
   alturaCm?: number | null;
   pesoKg?: number | null;

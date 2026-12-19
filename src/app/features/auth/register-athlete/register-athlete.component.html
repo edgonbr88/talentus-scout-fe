@@ -223,28 +223,90 @@
               <option value="BASKETBALL">Básquetbol</option>
               <option value="BASEBALL">Béisbol</option>
               <option value="WATER_POLO">Waterpolo</option>
+              <option value="TENNIS">Tenis</option>
             </select>
           }
         </div>
-        <div class="form-row">
-          <div class="form-group col-half">
-            <label for="primaryPosition">Posición Principal *</label>
-            <select id="primaryPosition" formControlName="primaryPosition" class="form-control">
-              @for (pos of positions; track pos.value) {
-                <option [value]="pos.value">{{ pos.label }}</option>
-              }
-            </select>
+        @if (!isTennisSelected) {
+          <div class="form-row">
+            <div class="form-group col-half">
+              <label for="primaryPosition">Posición Principal *</label>
+              <select id="primaryPosition" formControlName="primaryPosition" class="form-control">
+                @for (pos of positions; track pos.value) {
+                  <option [value]="pos.value">{{ pos.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group col-half">
+              <label for="secondaryPosition">Posición Secundaria (Opcional)</label>
+              <select id="secondaryPosition" formControlName="secondaryPosition" class="form-control">
+                <option value="">Ninguna / No aplica</option>
+                @for (pos of positions; track pos.value) {
+                  <option [value]="pos.value">{{ pos.label }}</option>
+                }
+              </select>
+            </div>
           </div>
-          <div class="form-group col-half">
-            <label for="secondaryPosition">Posición Secundaria (Opcional)</label>
-            <select id="secondaryPosition" formControlName="secondaryPosition" class="form-control">
-              <option value="">Ninguna / No aplica</option>
-              @for (pos of positions; track pos.value) {
-                <option [value]="pos.value">{{ pos.label }}</option>
-              }
-            </select>
+        } @else {
+          <div class="tennis-attributes-panel">
+            <div class="tennis-panel-header">
+              <span class="tennis-panel-title">Perfil Técnico de Tenis</span>
+              <span class="tennis-panel-hint">Opcional</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-half">
+                <label for="adultTennisBackhand">Tipo de revés</label>
+                <select id="adultTennisBackhand" formControlName="tennisBackhandType" class="form-control">
+                  <option value="">Sin especificar</option>
+                  @for (opt of tennisBackhandOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-group col-half">
+                <label for="adultTennisSurface">Superficie favorita</label>
+                <select id="adultTennisSurface" formControlName="tennisPreferredSurface" class="form-control">
+                  <option value="">Sin especificar</option>
+                  @for (opt of tennisSurfaceOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-half">
+                <label for="adultTennisModality">Modalidad principal</label>
+                <select id="adultTennisModality" formControlName="tennisPlayModality" class="form-control">
+                  <option value="">Sin especificar</option>
+                  @for (opt of tennisModalityOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-group col-half">
+                <label for="adultTennisStyle">Estilo de juego</label>
+                <select id="adultTennisStyle" formControlName="tennisPlayStyle" class="form-control">
+                  <option value="">Sin especificar</option>
+                  @for (opt of tennisPlayStyleOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-half">
+                <label for="adultTennisUtr">Ranking UTR (1.00 - 16.50)</label>
+                <input id="adultTennisUtr" type="number" step="0.01" min="1" max="16.5"
+                  formControlName="tennisUtrRanking" class="form-control" placeholder="Ej. 8.40" />
+              </div>
+              <div class="form-group col-half">
+                <label for="adultTennisFed">Ranking ITF / COSAT / Nacional</label>
+                <input id="adultTennisFed" type="text" maxlength="80"
+                  formControlName="tennisFederationRanking" class="form-control" placeholder="Ej. ITF #412" />
+              </div>
+            </div>
           </div>
-        </div>
+        }
         <div class="form-row">
           <div class="form-group col-half">
             <label for="preferredFoot">{{ lateralityLabel }} *</label>

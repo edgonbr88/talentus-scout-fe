@@ -10,7 +10,8 @@ const FALLBACK_SPORT_NAMES: Record<string, string> = {
   VOLLEYBALL: 'Voleibol',
   BASKETBALL: 'Básquetbol',
   BASEBALL: 'Béisbol',
-  WATER_POLO: 'Waterpolo'
+  WATER_POLO: 'Waterpolo',
+  TENNIS: 'Tenis'
 };
 
 @Injectable({
@@ -61,6 +62,9 @@ export class SportCatalogService {
     const sport = this.sports().find((s) => s.code === resolvedCode);
     if (sport?.lateralityLabel) {
       return sport.lateralityLabel;
+    }
+    if (resolvedCode === 'TENNIS') {
+      return 'Mano hábil';
     }
     return resolvedCode === 'FOOTBALL' || resolvedCode === 'FUTSAL'
       ? 'Pierna hábil'
