@@ -8,6 +8,13 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ScoutDirectoryService } from '../../core/services/scout-directory.service';
 import { VideoUploadService } from '../../core/services/video-upload.service';
 import { AchievementCategory, PublicAthleteResponse, PublicVideoDto } from '../../core/models/athlete.model';
+import {
+  formatTennisBackhandLabel,
+  formatTennisModalityLabel,
+  formatTennisPlayStyleLabel,
+  formatTennisSurfaceLabel,
+  isTennisSport
+} from '../../core/models/sport.model';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
 import { MediaUrlPipe } from '../../core/pipes/media-url.pipe';
 import { BrandLogoComponent } from '../../shared/components/brand-logo/brand-logo.component';
@@ -57,6 +64,36 @@ export class BentoProfileComponent implements OnInit {
   public isSavingAchievement = signal<boolean>(false);
   public achievementError = signal<string | null>(null);
   public achievementSuccess = signal<string | null>(null);
+
+  public readonly isTennisAthlete = computed(() => isTennisSport(this.athlete()?.sportCode));
+
+  public readonly tennisProfileItems = computed<{ label: string; value: string }[]>(() => {
+    const a = this.athlete();
+    if (!a || !isTennisSport(a.sportCode) || !a.sportAttributes) {
+      return [];
+    }
+    const attrs = a.sportAttributes;
+    const items: { label: string; value: string }[] = [];
+    if (attrs.backhandType) {
+      items.push({ label: 'Tipo de revés', value: formatTennisBackhandLabel(attrs.backhandType) });
+    }
+    if (attrs.preferredSurface) {
+      items.push({ label: 'Superficie favorita', value: formatTennisSurfaceLabel(attrs.preferredSurface) });
+    }
+    if (attrs.playModality) {
+      items.push({ label: 'Modalidad principal', value: formatTennisModalityLabel(attrs.playModality) });
+    }
+    if (attrs.playStyle) {
+      items.push({ label: 'Estilo de juego', value: formatTennisPlayStyleLabel(attrs.playStyle) });
+    }
+    if (attrs.utrRanking !== undefined && attrs.utrRanking !== null) {
+      items.push({ label: 'Ranking UTR', value: String(attrs.utrRanking) });
+    }
+    if (attrs.federationRanking) {
+      items.push({ label: 'Ranking ITF / COSAT', value: attrs.federationRanking });
+    }
+    return items;
+  });
 
   public readonly achievementCategories: { value: AchievementCategory; label: string }[] = [
     { value: 'TORNEO', label: 'Título o Torneo' },

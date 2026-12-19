@@ -6,6 +6,14 @@ import { BulkImportService } from '../../core/services/bulk-import.service';
 import { SportCatalogService } from '../../core/services/sport-catalog.service';
 import { AuthService } from '../../core/auth/auth.service';
 import {
+  TENNIS_BACKHAND_OPTIONS,
+  TENNIS_MODALITY_OPTIONS,
+  TENNIS_PLAY_STYLE_OPTIONS,
+  TENNIS_SURFACE_OPTIONS,
+  isTennisSport,
+  sanitizeTennisAttributes
+} from '../../core/models/sport.model';
+import {
   BulkImportJobResponse,
   ScoutIndividualAthleteRequest,
   ScoutIndividualAthleteResponse
@@ -59,6 +67,10 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
   ];
   readonly footOptions = ['Derecho', 'Izquierdo', 'Ambidiestro'];
   readonly countryOptions = ['Venezuela', 'Colombia', 'Chile', 'Perú', 'Ecuador', 'Bolivia'];
+  readonly tennisBackhandOptions = TENNIS_BACKHAND_OPTIONS;
+  readonly tennisSurfaceOptions = TENNIS_SURFACE_OPTIONS;
+  readonly tennisModalityOptions = TENNIS_MODALITY_OPTIONS;
+  readonly tennisPlayStyleOptions = TENNIS_PLAY_STYLE_OPTIONS;
 
   private pollSub: Subscription | null = null;
 
@@ -77,6 +89,10 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
     return this.sportCatalogService.getLateralityLabel(sportCode);
   }
 
+  get isIndividualTennisSelected(): boolean {
+    return isTennisSport(this.individualForm?.get('sportCode')?.value);
+  }
+
   get assignedClubName(): string {
     return this.authService.currentUser()?.organizationName || 'Asignado automáticamente desde tu perfil';
   }
@@ -87,6 +103,7 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
     if (userSports && userSports.length > 0) {
       this.selectedTemplateSport = userSports[0];
       this.individualForm.patchValue({ sportCode: userSports[0] });
+      this.syncIndividualPositionValidators(userSports[0]);
     }
     const initialTab = this.route.snapshot?.queryParamMap?.get('tab');
     if (initialTab === 'individual' || initialTab === 'google' || initialTab === 'file') {
@@ -96,10 +113,26 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
   }
 
   onIndividualSportChange(): void {
-    this.individualForm.patchValue({
-      posicionPrincipal: '',
-      posicionSecundaria: ''
-    });
+    const sportCode = this.individualForm?.get('sportCode')?.value || 'FOOTBALL';
+    this.syncIndividualPositionValidators(sportCode);
+  }
+
+  private syncIndividualPositionValidators(sportCode: string): void {
+    const primaryCtrl = this.individualForm.get('posicionPrincipal');
+    if (isTennisSport(sportCode)) {
+      primaryCtrl?.clearValidators();
+      this.individualForm.patchValue({
+        posicionPrincipal: 'Tennis',
+        posicionSecundaria: ''
+      });
+    } else {
+      primaryCtrl?.setValidators([Validators.required]);
+      this.individualForm.patchValue({
+        posicionPrincipal: '',
+        posicionSecundaria: ''
+      });
+    }
+    primaryCtrl?.updateValueAndValidity();
   }
 
   ngOnDestroy(): void {
@@ -127,6 +160,12 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
       posicionPrincipal: ['', [Validators.required]],
       posicionSecundaria: [''],
       pieDominante: ['Derecho', [Validators.required]],
+      tennisBackhandType: [''],
+      tennisPreferredSurface: [''],
+      tennisPlayModality: [''],
+      tennisPlayStyle: [''],
+      tennisUtrRanking: [null, [Validators.min(1), Validators.max(16.5)]],
+      tennisFederationRanking: ['', [Validators.maxLength(80)]],
       nacionalidad: ['Venezuela', [Validators.required]],
       nombreCompletoTutor: ['', [Validators.required, Validators.maxLength(150)]],
       cedulaIdentidadTutor: ['', [Validators.maxLength(50)]],
@@ -146,6 +185,18 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
     }
 
     const raw = this.individualForm.getRawValue();
+    const isTennis = isTennisSport(raw.sportCode);
+    const sportAttributes = isTennis
+      ? sanitizeTennisAttributes({
+          backhandType: raw.tennisBackhandType,
+          preferredSurface: raw.tennisPreferredSurface,
+          playModality: raw.tennisPlayModality,
+          playStyle: raw.tennisPlayStyle,
+          utrRanking: raw.tennisUtrRanking,
+          federationRanking: raw.tennisFederationRanking
+        })
+      : undefined;
+
     const payload: ScoutIndividualAthleteRequest = {
       primerNombre: raw.primerNombre.trim(),
       segundoNombre: raw.segundoNombre?.trim() || null,
@@ -155,9 +206,10 @@ export class ScoutBulkImportComponent implements OnInit, OnDestroy {
       fechaNacimiento: raw.fechaNacimiento,
       genero: raw.genero,
       sportCode: raw.sportCode || 'FOOTBALL',
-      posicionPrincipal: raw.posicionPrincipal,
-      posicionSecundaria: raw.posicionSecundaria || null,
+      posicionPrincipal: isTennis ? 'Tennis' : raw.posicionPrincipal,
+      posicionSecundaria: isTennis ? null : (raw.posicionSecundaria || null),
       pieDominante: raw.pieDominante,
+      sportAttributes: sportAttributes ?? null,
       nacionalidad: raw.nacionalidad,
       alturaCm: raw.alturaCm !== null && raw.alturaCm !== '' ? Number(raw.alturaCm) : null,
       pesoKg: raw.pesoKg !== null && raw.pesoKg !== '' ? Number(raw.pesoKg) : null,

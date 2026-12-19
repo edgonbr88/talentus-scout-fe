@@ -502,3 +502,32 @@ label {
   border-color: #10b981;
   color: #ecfdf5;
 }
+
+.tennis-attributes-panel {
+  background: rgba(200, 230, 74, 0.04);
+  border: 1px solid rgba(200, 230, 74, 0.24);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tennis-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tennis-panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.tennis-panel-hint {
+  font-size: 12px;
+  color: #94a3b8;
+}

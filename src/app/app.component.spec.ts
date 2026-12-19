@@ -50,6 +50,7 @@ describe('AppComponent', () => {
     const footerCopy = compiled.querySelector('.footer-copy');
     expect(footerCopy?.textContent).toContain('Plataforma Multideporte');
     expect(footerCopy?.textContent).toContain('Waterpolo');
+    expect(footerCopy?.textContent).toContain('Tenis');
 
     const legalCol = compiled.querySelector('.footer-legal');
     expect(legalCol?.textContent).toContain('LOPNNA Art. 65');

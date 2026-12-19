@@ -1,3 +1,5 @@
+import { TennisSportAttributes } from './sport.model';
+
 export interface ScoutDirectoryAthleteItem {
   id: string;
   firstName: string;
@@ -11,6 +13,7 @@ export interface ScoutDirectoryAthleteItem {
   primaryPosition: string;
   secondaryPosition?: string;
   preferredFoot: string;
+  sportAttributes?: TennisSportAttributes | null;
   heightCm?: number | null;
   weightKg?: number | null;
   nationality: string;
@@ -47,6 +50,8 @@ export interface ScoutDirectoryFilters {
   birthYearTo?: number | null;
   primaryPosition?: string | null;
   preferredFoot?: string | null;
+  backhandType?: string | null;
+  preferredSurface?: string | null;
   clubId?: string | null;
   hasEuropeanPassport?: boolean | null;
   hasVideo?: boolean | null;

@@ -103,9 +103,18 @@
 
               <div class="positions-row">
                 <span class="pill-sport-badge">{{ a.sportName || 'Fútbol' }}</span>
-                <span class="pill-primary-position">{{ a.primaryPosition }}</span>
-                @if (a.secondaryPosition) {
-                  <span class="pill-secondary-position">{{ a.secondaryPosition }}</span>
+                @if (!isTennisAthlete()) {
+                  <span class="pill-primary-position">{{ a.primaryPosition }}</span>
+                  @if (a.secondaryPosition) {
+                    <span class="pill-secondary-position">{{ a.secondaryPosition }}</span>
+                  }
+                } @else {
+                  @if (a.sportAttributes?.playModality) {
+                    <span class="pill-tennis-highlight">{{ tennisProfileItems().find(i => i.label === 'Modalidad principal')?.value }}</span>
+                  }
+                  @if (a.sportAttributes?.utrRanking != null) {
+                    <span class="pill-tennis-highlight">UTR {{ a.sportAttributes?.utrRanking }}</span>
+                  }
                 }
               </div>
 
@@ -148,6 +157,20 @@
 
               @if (a.bio) {
                 <p class="athlete-bio">"{{ a.bio }}"</p>
+              }
+
+              @if (isTennisAthlete() && tennisProfileItems().length > 0) {
+                <div class="tennis-profile-block">
+                  <span class="tennis-block-title">Perfil técnico de tenis</span>
+                  <div class="tennis-specs-grid">
+                    @for (item of tennisProfileItems(); track item.label) {
+                      <div class="spec-item">
+                        <span class="spec-label">{{ item.label }}</span>
+                        <span class="spec-value">{{ item.value }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
               }
             </div>
           </div>

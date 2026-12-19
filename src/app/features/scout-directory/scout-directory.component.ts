@@ -9,7 +9,16 @@ import { ScoutNetworkService } from '../../core/services/scout-network.service';
 import { SportCatalogService } from '../../core/services/sport-catalog.service';
 import { VideoUploadService } from '../../core/services/video-upload.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { SportDto } from '../../core/models/sport.model';
+import {
+  SportDto,
+  TENNIS_BACKHAND_OPTIONS,
+  TENNIS_SURFACE_OPTIONS,
+  formatTennisBackhandLabel,
+  formatTennisModalityLabel,
+  formatTennisPlayStyleLabel,
+  formatTennisSurfaceLabel,
+  isTennisSport
+} from '../../core/models/sport.model';
 import { PageResponse, ScoutDirectoryAthleteItem, ScoutDirectoryFilters } from '../../core/models/scout-directory.model';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
 import { PaymentInvitationModalComponent } from '../../shared/components/payment-invitation-modal/payment-invitation-modal.component';
@@ -70,6 +79,8 @@ export class ScoutDirectoryComponent implements OnInit {
   birthYearToInput = signal<string>('');
   selectedPosition = signal<string>('');
   selectedFoot = signal<string>('');
+  selectedBackhandType = signal<string>('');
+  selectedPreferredSurface = signal<string>('');
   selectedResidenceCountry = signal<string>('');
   minHeightCm = signal<number | null>(null);
   maxHeightCm = signal<number | null>(null);
@@ -162,6 +173,13 @@ export class ScoutDirectoryComponent implements OnInit {
     return activeCode ? this.sportCatalogService.getLateralityLabel(activeCode) : 'Perfil / Pierna hábil';
   }
 
+  get isTennisFilterActive(): boolean {
+    return isTennisSport(this.activeSportForCatalog);
+  }
+
+  readonly tennisBackhandOptions = TENNIS_BACKHAND_OPTIONS;
+  readonly tennisSurfaceOptions = TENNIS_SURFACE_OPTIONS;
+
   // Opciones de Pierna Hábil
   readonly footOptions = [
     { value: '', label: 'Cualquier perfil' },
@@ -189,6 +207,10 @@ export class ScoutDirectoryComponent implements OnInit {
   onSportChange(sportCode: string): void {
     this.selectedSport.set(sportCode || '');
     this.selectedPosition.set('');
+    if (!isTennisSport(sportCode)) {
+      this.selectedBackhandType.set('');
+      this.selectedPreferredSurface.set('');
+    }
     this.fetchAthletes(0);
   }
 
@@ -288,8 +310,10 @@ export class ScoutDirectoryComponent implements OnInit {
       birthYear: this.selectedBirthYear(),
       birthYearFrom: this.selectedBirthYearFrom(),
       birthYearTo: this.selectedBirthYearTo(),
-      primaryPosition: this.selectedPosition() ? this.selectedPosition() : null,
+      primaryPosition: !this.isTennisFilterActive && this.selectedPosition() ? this.selectedPosition() : null,
       preferredFoot: this.selectedFoot() ? this.selectedFoot() : null,
+      backhandType: this.isTennisFilterActive && this.selectedBackhandType() ? this.selectedBackhandType() : null,
+      preferredSurface: this.isTennisFilterActive && this.selectedPreferredSurface() ? this.selectedPreferredSurface() : null,
       residenceCountry: this.selectedResidenceCountry() ? this.selectedResidenceCountry() : null,
       minHeightCm: this.minHeightCm(),
       maxHeightCm: this.maxHeightCm(),
@@ -424,6 +448,8 @@ export class ScoutDirectoryComponent implements OnInit {
       this.birthYearToInput().length > 0 ||
       !!this.selectedPosition() ||
       !!this.selectedFoot() ||
+      !!this.selectedBackhandType() ||
+      !!this.selectedPreferredSurface() ||
       !!this.selectedResidenceCountry() ||
       this.minHeightCm() !== null ||
       this.maxHeightCm() !== null ||
@@ -444,6 +470,8 @@ export class ScoutDirectoryComponent implements OnInit {
     this.birthYearToInput.set('');
     this.selectedPosition.set('');
     this.selectedFoot.set('');
+    this.selectedBackhandType.set('');
+    this.selectedPreferredSurface.set('');
     this.selectedResidenceCountry.set('');
     this.minHeightCm.set(null);
     this.maxHeightCm.set(null);
@@ -461,6 +489,51 @@ export class ScoutDirectoryComponent implements OnInit {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
+  }
+
+  isTennisAthlete(athlete: ScoutDirectoryAthleteItem): boolean {
+    return isTennisSport(athlete.sportCode);
+  }
+
+  getTennisTopBadgeLabel(athlete: ScoutDirectoryAthleteItem): string {
+    const attrs = athlete.sportAttributes;
+    if (attrs?.utrRanking !== undefined && attrs?.utrRanking !== null) {
+      return `UTR ${attrs.utrRanking}`;
+    }
+    if (attrs?.federationRanking) {
+      return attrs.federationRanking;
+    }
+    if (attrs?.playModality) {
+      return formatTennisModalityLabel(attrs.playModality);
+    }
+    return 'Tenis';
+  }
+
+  getTennisCardTags(athlete: ScoutDirectoryAthleteItem): string[] {
+    const attrs = athlete.sportAttributes;
+    if (!attrs) {
+      return [];
+    }
+    const tags: string[] = [];
+    if (attrs.backhandType) {
+      tags.push(`Revés: ${formatTennisBackhandLabel(attrs.backhandType)}`);
+    }
+    if (attrs.preferredSurface) {
+      tags.push(formatTennisSurfaceLabel(attrs.preferredSurface));
+    }
+    if (attrs.playModality) {
+      tags.push(formatTennisModalityLabel(attrs.playModality));
+    }
+    if (attrs.playStyle) {
+      tags.push(formatTennisPlayStyleLabel(attrs.playStyle));
+    }
+    if (attrs.utrRanking !== undefined && attrs.utrRanking !== null) {
+      tags.push(`UTR ${attrs.utrRanking}`);
+    }
+    if (attrs.federationRanking) {
+      tags.push(attrs.federationRanking);
+    }
+    return tags;
   }
 
   contactTutor(athlete: ScoutDirectoryAthleteItem, event?: Event): void {

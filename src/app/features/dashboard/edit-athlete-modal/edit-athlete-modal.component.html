@@ -90,41 +90,101 @@
                   <option value="BASKETBALL">Básquetbol</option>
                   <option value="BASEBALL">Béisbol</option>
                   <option value="WATER_POLO">Waterpolo</option>
+                  <option value="TENNIS">Tenis</option>
                 </select>
               }
             </div>
 
-            <div class="form-grid-two">
-              <div class="field-group">
-                <label for="edit-primary-position" class="field-label">Posición principal</label>
-                <select
-                  id="edit-primary-position"
-                  formControlName="primaryPosition"
-                  class="field-control"
-                  [class.has-error]="isControlInvalid('primaryPosition')"
-                >
-                  @for (pos of positions; track pos) {
-                    <option [value]="pos">{{ pos }}</option>
+            @if (!isTennisSelected) {
+              <div class="form-grid-two">
+                <div class="field-group">
+                  <label for="edit-primary-position" class="field-label">Posición principal</label>
+                  <select
+                    id="edit-primary-position"
+                    formControlName="primaryPosition"
+                    class="field-control"
+                    [class.has-error]="isControlInvalid('primaryPosition')"
+                  >
+                    @for (pos of positions; track pos) {
+                      <option [value]="pos">{{ pos }}</option>
+                    }
+                    @if (athlete.primaryPosition && !positions.includes(athlete.primaryPosition)) {
+                      <option [value]="athlete.primaryPosition">{{ athlete.primaryPosition }}</option>
+                    }
+                  </select>
+                  @if (isControlInvalid('primaryPosition')) {
+                    <span class="field-error">Selecciona la posición principal del atleta.</span>
                   }
-                  @if (athlete.primaryPosition && !positions.includes(athlete.primaryPosition)) {
-                    <option [value]="athlete.primaryPosition">{{ athlete.primaryPosition }}</option>
-                  }
-                </select>
-                @if (isControlInvalid('primaryPosition')) {
-                  <span class="field-error">Selecciona la posición principal del atleta.</span>
-                }
-              </div>
+                </div>
 
-              <div class="field-group">
-                <label for="edit-secondary-position" class="field-label">Posición secundaria (opcional)</label>
-                <select id="edit-secondary-position" formControlName="secondaryPosition" class="field-control">
-                  <option value="">Ninguna</option>
-                  @for (pos of positions; track pos) {
-                    <option [value]="pos">{{ pos }}</option>
-                  }
-                </select>
+                <div class="field-group">
+                  <label for="edit-secondary-position" class="field-label">Posición secundaria (opcional)</label>
+                  <select id="edit-secondary-position" formControlName="secondaryPosition" class="field-control">
+                    <option value="">Ninguna</option>
+                    @for (pos of positions; track pos) {
+                      <option [value]="pos">{{ pos }}</option>
+                    }
+                  </select>
+                </div>
               </div>
-            </div>
+            }
+
+            @if (isTennisSelected) {
+              <div class="tennis-attributes-panel">
+                <div class="tennis-panel-header">
+                  <h4 class="tennis-panel-title">Perfil Técnico de Tenis</h4>
+                  <span class="tennis-panel-hint">Todos los campos son opcionales</span>
+                </div>
+                <div class="form-grid-two">
+                  <div class="field-group">
+                    <label for="editTennisBackhand" class="field-label">Tipo de revés</label>
+                    <select id="editTennisBackhand" formControlName="tennisBackhandType" class="field-control">
+                      <option value="">Sin especificar</option>
+                      @for (opt of tennisBackhandOptions; track opt.value) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="editTennisSurface" class="field-label">Superficie favorita</label>
+                    <select id="editTennisSurface" formControlName="tennisPreferredSurface" class="field-control">
+                      <option value="">Sin especificar</option>
+                      @for (opt of tennisSurfaceOptions; track opt.value) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="editTennisModality" class="field-label">Modalidad principal</label>
+                    <select id="editTennisModality" formControlName="tennisPlayModality" class="field-control">
+                      <option value="">Sin especificar</option>
+                      @for (opt of tennisModalityOptions; track opt.value) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="editTennisPlayStyle" class="field-label">Estilo de juego</label>
+                    <select id="editTennisPlayStyle" formControlName="tennisPlayStyle" class="field-control">
+                      <option value="">Sin especificar</option>
+                      @for (opt of tennisPlayStyleOptions; track opt.value) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="editTennisUtr" class="field-label">Ranking UTR (1.00 - 16.50)</label>
+                    <input id="editTennisUtr" type="number" step="0.01" min="1" max="16.5"
+                      formControlName="tennisUtrRanking" class="field-control" placeholder="Ej. 8.40" />
+                  </div>
+                  <div class="field-group">
+                    <label for="editTennisFed" class="field-label">Ranking ITF / COSAT / Nacional</label>
+                    <input id="editTennisFed" type="text" maxlength="80"
+                      formControlName="tennisFederationRanking" class="field-control" placeholder="Ej. ITF #412" />
+                  </div>
+                </div>
+              </div>
+            }
 
             <div class="form-grid-two">
               <div class="field-group">

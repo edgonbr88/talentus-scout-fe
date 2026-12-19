@@ -12,6 +12,14 @@ import {
 import { AthleteService } from '../../../core/services/athlete.service';
 import { SportCatalogService } from '../../../core/services/sport-catalog.service';
 import { AthleteSummary, ClubDto, UpdateAthleteRequest } from '../../../core/models/athlete.model';
+import {
+  TENNIS_BACKHAND_OPTIONS,
+  TENNIS_MODALITY_OPTIONS,
+  TENNIS_PLAY_STYLE_OPTIONS,
+  TENNIS_SURFACE_OPTIONS,
+  isTennisSport,
+  sanitizeTennisAttributes
+} from '../../../core/models/sport.model';
 
 export type EditAthleteSection = 'GENERAL' | 'SOCIAL_LINKS';
 
@@ -118,6 +126,15 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
     return this.editForm.get('sportCode')?.value || this.athlete?.sportCode || 'FOOTBALL';
   }
 
+  get isTennisSelected(): boolean {
+    return isTennisSport(this.selectedSportCode);
+  }
+
+  readonly tennisBackhandOptions = TENNIS_BACKHAND_OPTIONS;
+  readonly tennisSurfaceOptions = TENNIS_SURFACE_OPTIONS;
+  readonly tennisModalityOptions = TENNIS_MODALITY_OPTIONS;
+  readonly tennisPlayStyleOptions = TENNIS_PLAY_STYLE_OPTIONS;
+
   get positions(): string[] {
     const catalogPositions = this.sportCatalogService
       .getPositionsForSport(this.selectedSportCode)
@@ -141,6 +158,12 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
       primaryPosition: ['', [Validators.required, Validators.maxLength(50)]],
       secondaryPosition: ['', [Validators.maxLength(50)]],
       preferredFoot: ['DERECHO', [Validators.required, Validators.maxLength(20)]],
+      tennisBackhandType: [''],
+      tennisPreferredSurface: [''],
+      tennisPlayModality: [''],
+      tennisPlayStyle: [''],
+      tennisUtrRanking: [null, [Validators.min(1), Validators.max(16.5)]],
+      tennisFederationRanking: ['', [Validators.maxLength(80)]],
       currentClubId: [''],
       federationLicenseNumber: ['', [Validators.maxLength(50)]],
       secondaryPassports: ['', [Validators.maxLength(150)]],
@@ -200,15 +223,23 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
       return;
     }
     this.editForm.patchValue({ sportCode });
-    const nextPositions = this.positions;
-    const currentPrimary = this.editForm.get('primaryPosition')?.value;
-    if (!nextPositions.includes(currentPrimary)) {
-      this.editForm.patchValue({ primaryPosition: nextPositions[0] || '' });
+    const primaryCtrl = this.editForm.get('primaryPosition');
+    if (isTennisSport(sportCode)) {
+      primaryCtrl?.clearValidators();
+      this.editForm.patchValue({ primaryPosition: 'Tennis', secondaryPosition: '' });
+    } else {
+      primaryCtrl?.setValidators([Validators.required, Validators.maxLength(50)]);
+      const nextPositions = this.positions;
+      const currentPrimary = primaryCtrl?.value;
+      if (!nextPositions.includes(currentPrimary) || currentPrimary === 'Tennis') {
+        this.editForm.patchValue({ primaryPosition: nextPositions[0] || '' });
+      }
+      const currentSecondary = this.editForm.get('secondaryPosition')?.value;
+      if (currentSecondary && !nextPositions.includes(currentSecondary)) {
+        this.editForm.patchValue({ secondaryPosition: '' });
+      }
     }
-    const currentSecondary = this.editForm.get('secondaryPosition')?.value;
-    if (currentSecondary && !nextPositions.includes(currentSecondary)) {
-      this.editForm.patchValue({ secondaryPosition: '' });
-    }
+    primaryCtrl?.updateValueAndValidity();
     this.loadClubs(sportCode);
   }
 
@@ -235,13 +266,30 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
     if (!this.athlete) return;
 
     const normalizedFoot = this.normalizePreferredFoot(this.athlete.preferredFoot);
+    const resolvedSportCode = this.athlete.sportCode || 'FOOTBALL';
+    const isTennis = isTennisSport(resolvedSportCode);
+    const attrs = this.athlete.sportAttributes || {};
+
+    const primaryCtrl = this.editForm.get('primaryPosition');
+    if (isTennis) {
+      primaryCtrl?.clearValidators();
+    } else {
+      primaryCtrl?.setValidators([Validators.required, Validators.maxLength(50)]);
+    }
+    primaryCtrl?.updateValueAndValidity({ emitEvent: false });
 
     this.editForm.patchValue(
       {
-        sportCode: this.athlete.sportCode || 'FOOTBALL',
-        primaryPosition: this.athlete.primaryPosition || '',
-        secondaryPosition: this.athlete.secondaryPosition || '',
+        sportCode: resolvedSportCode,
+        primaryPosition: isTennis ? 'Tennis' : (this.athlete.primaryPosition || ''),
+        secondaryPosition: isTennis ? '' : (this.athlete.secondaryPosition || ''),
         preferredFoot: normalizedFoot,
+        tennisBackhandType: attrs.backhandType || '',
+        tennisPreferredSurface: attrs.preferredSurface || '',
+        tennisPlayModality: attrs.playModality || '',
+        tennisPlayStyle: attrs.playStyle || '',
+        tennisUtrRanking: attrs.utrRanking ?? null,
+        tennisFederationRanking: attrs.federationRanking || '',
         currentClubId: this.athlete.currentClub?.id || '',
         federationLicenseNumber: this.athlete.federationLicenseNumber || '',
         secondaryPassports: this.athlete.secondaryPassports || '',
@@ -342,12 +390,24 @@ export class EditAthleteModalComponent implements OnInit, OnChanges {
 
     this.isSubmitting = true;
     const raw = this.editForm.getRawValue();
+    const resolvedSportCode = String(raw.sportCode || this.athlete.sportCode || 'FOOTBALL').trim();
+    const isTennis = isTennisSport(resolvedSportCode);
 
     const payload: UpdateAthleteRequest = {
-      sportCode: String(raw.sportCode || this.athlete.sportCode || 'FOOTBALL').trim(),
-      primaryPosition: String(raw.primaryPosition || '').trim(),
-      secondaryPosition: String(raw.secondaryPosition || '').trim(),
+      sportCode: resolvedSportCode,
+      primaryPosition: isTennis ? 'Tennis' : String(raw.primaryPosition || '').trim(),
+      secondaryPosition: isTennis ? '' : String(raw.secondaryPosition || '').trim(),
       preferredFoot: String(raw.preferredFoot || '').trim(),
+      sportAttributes: isTennis
+        ? (sanitizeTennisAttributes({
+            backhandType: raw.tennisBackhandType,
+            preferredSurface: raw.tennisPreferredSurface,
+            playModality: raw.tennisPlayModality,
+            playStyle: raw.tennisPlayStyle,
+            utrRanking: raw.tennisUtrRanking,
+            federationRanking: raw.tennisFederationRanking
+          }) ?? {})
+        : undefined,
       federationLicenseNumber: String(raw.federationLicenseNumber || '').trim(),
       secondaryPassports: String(raw.secondaryPassports || '').trim(),
       heightCm: raw.heightCm !== null && raw.heightCm !== '' ? Number(raw.heightCm) : null,

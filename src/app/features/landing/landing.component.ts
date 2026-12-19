@@ -7,7 +7,8 @@ export type LandingSportCode =
   | 'VOLLEYBALL'
   | 'BASKETBALL'
   | 'BASEBALL'
-  | 'WATER_POLO';
+  | 'WATER_POLO'
+  | 'TENNIS';
 
 export interface SportShowcaseItem {
   code: LandingSportCode;
@@ -114,6 +115,19 @@ export class LandingComponent {
       lateralityValue: 'Diestro',
       highlightMetric: '184 cm · 77 kg',
       accentClass: 'accent-sky'
+    },
+    {
+      code: 'TENNIS',
+      name: 'Tenis',
+      initials: 'CH',
+      athleteName: 'Camila Herrera',
+      category: 'Cat. 2009',
+      club: 'Academia Caracas Tenis',
+      position: 'Singles · Arcilla · Revés 2 manos',
+      lateralityLabel: 'Mano hábil',
+      lateralityValue: 'Diestra',
+      highlightMetric: '172 cm · UTR 8.40 · ITF #412',
+      accentClass: 'accent-volt'
     }
   ];
 

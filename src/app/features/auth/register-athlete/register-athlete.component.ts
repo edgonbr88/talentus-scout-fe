@@ -4,6 +4,14 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { SportCatalogService } from '../../../core/services/sport-catalog.service';
+import {
+  TENNIS_BACKHAND_OPTIONS,
+  TENNIS_MODALITY_OPTIONS,
+  TENNIS_PLAY_STYLE_OPTIONS,
+  TENNIS_SURFACE_OPTIONS,
+  isTennisSport,
+  sanitizeTennisAttributes
+} from '../../../core/models/sport.model';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo/brand-logo.component';
 import { AthleteTermsModalComponent } from './athlete-terms-modal/athlete-terms-modal.component';
 
@@ -55,6 +63,15 @@ export class RegisterAthleteComponent implements OnInit {
     return this.sportsForm.get('sportCode')?.value || 'FOOTBALL';
   }
 
+  get isTennisSelected(): boolean {
+    return isTennisSport(this.selectedSportCode);
+  }
+
+  readonly tennisBackhandOptions = TENNIS_BACKHAND_OPTIONS;
+  readonly tennisSurfaceOptions = TENNIS_SURFACE_OPTIONS;
+  readonly tennisModalityOptions = TENNIS_MODALITY_OPTIONS;
+  readonly tennisPlayStyleOptions = TENNIS_PLAY_STYLE_OPTIONS;
+
   get positions(): { value: string; label: string }[] {
     const catalogPositions = this.sportCatalogService
       .getPositionsForSport(this.selectedSportCode)
@@ -81,6 +98,12 @@ export class RegisterAthleteComponent implements OnInit {
     primaryPosition: ['Delantero Centro', [Validators.required]],
     secondaryPosition: [''],
     preferredFoot: ['DERECHO', [Validators.required]],
+    tennisBackhandType: [''],
+    tennisPreferredSurface: [''],
+    tennisPlayModality: [''],
+    tennisPlayStyle: [''],
+    tennisUtrRanking: [null, [Validators.min(1), Validators.max(16.5)]],
+    tennisFederationRanking: ['', [Validators.maxLength(80)]],
     gender: ['MALE', [Validators.required]],
     nationality: ['Venezolana', [Validators.required]],
     currentClubName: [''],
@@ -100,12 +123,20 @@ export class RegisterAthleteComponent implements OnInit {
       return;
     }
     this.sportsForm.patchValue({ sportCode });
-    const nextPositions = this.positions.map((p) => p.value);
-    const currentPrimary = this.sportsForm.get('primaryPosition')?.value;
-    if (!nextPositions.includes(currentPrimary)) {
-      this.sportsForm.patchValue({ primaryPosition: nextPositions[0] || '' });
+    const primaryCtrl = this.sportsForm.get('primaryPosition');
+    if (isTennisSport(sportCode)) {
+      primaryCtrl?.clearValidators();
+      this.sportsForm.patchValue({ primaryPosition: 'Tennis', secondaryPosition: '' });
+    } else {
+      primaryCtrl?.setValidators([Validators.required]);
+      const nextPositions = this.positions.map((p) => p.value);
+      const currentPrimary = primaryCtrl?.value;
+      if (!nextPositions.includes(currentPrimary) || currentPrimary === 'Tennis') {
+        this.sportsForm.patchValue({ primaryPosition: nextPositions[0] || '' });
+      }
+      this.sportsForm.patchValue({ secondaryPosition: '' });
     }
-    this.sportsForm.patchValue({ secondaryPosition: '' });
+    primaryCtrl?.updateValueAndValidity();
   }
 
   onBirthDateChange(): void {
@@ -208,10 +239,24 @@ export class RegisterAthleteComponent implements OnInit {
     formData.append('acceptTerms', String(acc.acceptTerms));
     formData.append('acceptInstitutionalDiffusion', String(acc.acceptInstitutionalDiffusion));
 
+    const isTennis = isTennisSport(spt.sportCode);
     formData.append('sportCode', spt.sportCode || 'FOOTBALL');
-    formData.append('primaryPosition', spt.primaryPosition);
-    if (spt.secondaryPosition) formData.append('secondaryPosition', spt.secondaryPosition);
+    formData.append('primaryPosition', isTennis ? 'Tennis' : spt.primaryPosition);
+    if (!isTennis && spt.secondaryPosition) formData.append('secondaryPosition', spt.secondaryPosition);
     formData.append('preferredFoot', spt.preferredFoot);
+    if (isTennis) {
+      const tennisAttrs = sanitizeTennisAttributes({
+        backhandType: spt.tennisBackhandType,
+        preferredSurface: spt.tennisPreferredSurface,
+        playModality: spt.tennisPlayModality,
+        playStyle: spt.tennisPlayStyle,
+        utrRanking: spt.tennisUtrRanking,
+        federationRanking: spt.tennisFederationRanking
+      });
+      if (tennisAttrs) {
+        formData.append('sportAttributesJson', JSON.stringify(tennisAttrs));
+      }
+    }
     formData.append('gender', spt.gender);
     formData.append('nationality', spt.nationality);
     if (spt.currentClubName) formData.append('currentClubName', spt.currentClubName);

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { PublicAthleteResponse } from '../models/athlete.model';
+import { formatTennisModalityLabel, isTennisSport } from '../models/sport.model';
 
 @Injectable({
   providedIn: 'root'
@@ -14,10 +15,23 @@ export class SeoService {
     const categoryInfo = birthYear ? ` (${birthYear})` : '';
     const sportInfo = athlete.sportName || 'Fútbol';
     const clubInfo = athlete.club?.name ? ` • ${athlete.club.name}` : '';
-    const positionInfo = athlete.primaryPosition || 'Atleta Juvenil';
+    const isTennis = isTennisSport(athlete.sportCode);
+    const tennisSubtitle = athlete.sportAttributes?.utrRanking != null
+      ? `UTR ${athlete.sportAttributes.utrRanking}`
+      : (athlete.sportAttributes?.playModality ? formatTennisModalityLabel(athlete.sportAttributes.playModality) : '');
+    const positionInfo = isTennis
+      ? (tennisSubtitle || 'Tenis Juvenil')
+      : (athlete.primaryPosition || 'Atleta Juvenil');
 
-    const pageTitle = `${athlete.fullName}${categoryInfo} — ${sportInfo} • ${positionInfo}${clubInfo} | Talentus Scout`;
-    const description = `Ficha deportiva oficial de ${sportInfo} y jugadas destacadas de ${athlete.fullName} (${athlete.age} años), ${positionInfo}${clubInfo}. Ficha verificada en Talentus Scout.`;
+    const pageTitle = isTennis && !tennisSubtitle
+      ? `${athlete.fullName}${categoryInfo} — ${sportInfo}${clubInfo} | Talentus Scout`
+      : `${athlete.fullName}${categoryInfo} — ${sportInfo} • ${positionInfo}${clubInfo} | Talentus Scout`;
+    const ogTitle = isTennis && !tennisSubtitle
+      ? `${athlete.fullName} — ${sportInfo} | Talentus Scout`
+      : `${athlete.fullName} — ${sportInfo} • ${positionInfo} | Talentus Scout`;
+    const description = isTennis
+      ? `Ficha deportiva oficial de Tenis y jugadas destacadas de ${athlete.fullName} (${athlete.age} años)${tennisSubtitle ? ', ' + tennisSubtitle : ''}${clubInfo}. Ficha verificada en Talentus Scout.`
+      : `Ficha deportiva oficial de ${sportInfo} y jugadas destacadas de ${athlete.fullName} (${athlete.age} años), ${positionInfo}${clubInfo}. Ficha verificada en Talentus Scout.`;
     const pageUrl = currentUrl || `https://talentus.app/atleta/${athlete.slug}`;
     const imageUrl = athlete.profilePhotoUrl || 'https://i.imgur.com/9j8oQ2B.png';
 
@@ -28,7 +42,7 @@ export class SeoService {
     this.metaService.updateTag({ name: 'description', content: description });
 
     // 3. Open Graph (WhatsApp, Instagram, Facebook, LinkedIn)
-    this.metaService.updateTag({ property: 'og:title', content: `${athlete.fullName} — ${sportInfo} • ${positionInfo} | Talentus Scout` });
+    this.metaService.updateTag({ property: 'og:title', content: ogTitle });
     this.metaService.updateTag({ property: 'og:description', content: description });
     this.metaService.updateTag({ property: 'og:image', content: imageUrl });
     this.metaService.updateTag({ property: 'og:url', content: pageUrl });
@@ -45,7 +59,7 @@ export class SeoService {
 
     // 5. Twitter Card
     this.metaService.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
-    this.metaService.updateTag({ name: 'twitter:title', content: `${athlete.fullName} — ${sportInfo} • ${positionInfo} | Talentus Scout` });
+    this.metaService.updateTag({ name: 'twitter:title', content: ogTitle });
     this.metaService.updateTag({ name: 'twitter:description', content: description });
     this.metaService.updateTag({ name: 'twitter:image', content: imageUrl });
   }

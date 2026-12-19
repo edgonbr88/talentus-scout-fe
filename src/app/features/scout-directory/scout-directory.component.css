@@ -1279,3 +1279,5 @@
   background: rgba(16, 185, 129, 0.18); border-color: var(--color-accent-pitch); color: #34d399;
 }
 .sport-modal-chip:focus-visible { outline: 2px solid var(--color-accent-pitch); outline-offset: 2px; }
+.pos-tennis-volt { background: rgba(200, 230, 74, 0.14); color: #d9f99d; border: 1px solid rgba(200, 230, 74, 0.38); }
+.tennis-attr-tag { background: rgba(200, 230, 74, 0.08); color: #e2e8f0; border-color: rgba(200, 230, 74, 0.25); }

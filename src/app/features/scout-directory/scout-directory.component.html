@@ -113,14 +113,44 @@
     @if (showAdvancedFilters()) {
     <section class="advanced-filters-panel" aria-label="Filtros avanzados">
       <div class="filters-grid">
-        <div class="filter-group">
-          <label for="posFilter" class="filter-label">Posición táctica</label>
-          <select id="posFilter" class="filter-select" [(ngModel)]="selectedPosition" (change)="onFilterChange()">
-            @for (pos of positionOptions; track pos.value) {
-            <option [value]="pos.value">{{ pos.label }}</option>
-            }
-          </select>
-        </div>
+        @if (!isTennisFilterActive) {
+          <div class="filter-group">
+            <label for="posFilter" class="filter-label">Posición táctica</label>
+            <select id="posFilter" class="filter-select" [(ngModel)]="selectedPosition" (change)="onFilterChange()">
+              @for (pos of positionOptions; track pos.value) {
+              <option [value]="pos.value">{{ pos.label }}</option>
+              }
+            </select>
+          </div>
+        } @else {
+          <div class="filter-group">
+            <label for="backhandFilter" class="filter-label">Tipo de revés</label>
+            <select
+              id="backhandFilter"
+              class="filter-select"
+              [ngModel]="selectedBackhandType()"
+              (ngModelChange)="selectedBackhandType.set($event); onFilterChange()">
+              <option value="">Cualquier revés</option>
+              @for (opt of tennisBackhandOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="surfaceFilter" class="filter-label">Superficie favorita</label>
+            <select
+              id="surfaceFilter"
+              class="filter-select"
+              [ngModel]="selectedPreferredSurface()"
+              (ngModelChange)="selectedPreferredSurface.set($event); onFilterChange()">
+              <option value="">Todas las superficies</option>
+              @for (opt of tennisSurfaceOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+        }
 
         <div class="filter-group">
           <label for="footFilter" class="filter-label">{{ lateralityFilterLabel }}</label>
@@ -284,9 +314,15 @@
       <article class="athlete-bento-card">
         <!-- Cabecera de la Tarjeta con Badges -->
         <div class="card-topbar">
-          <span class="position-badge" [ngClass]="getPositionBadgeClass(athlete.primaryPosition)">
-            {{ athlete.primaryPosition }}
-          </span>
+          @if (isTennisAthlete(athlete)) {
+            <span class="position-badge pos-tennis-volt">
+              {{ getTennisTopBadgeLabel(athlete) }}
+            </span>
+          } @else {
+            <span class="position-badge" [ngClass]="getPositionBadgeClass(athlete.primaryPosition)">
+              {{ athlete.primaryPosition }}
+            </span>
+          }
         </div>
 
         <!-- Identidad del Atleta -->
@@ -367,10 +403,15 @@
             🇪🇺 {{ athlete.secondaryPassports }}
           </span>
           }
-          @if (athlete.secondaryPosition) {
+          @if (!isTennisAthlete(athlete) && athlete.secondaryPosition) {
           <span class="tag-badge pos-secondary-tag">
             Alt: {{ athlete.secondaryPosition }}
           </span>
+          }
+          @if (isTennisAthlete(athlete)) {
+            @for (tTag of getTennisCardTags(athlete); track tTag) {
+              <span class="tag-badge tennis-attr-tag">{{ tTag }}</span>
+            }
           }
         </div>
 

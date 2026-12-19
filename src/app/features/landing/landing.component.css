@@ -394,6 +394,11 @@
   background: linear-gradient(135deg, #0EA5E9, #0369A1);
 }
 
+.mock-avatar.accent-volt {
+  background: linear-gradient(135deg, #C8E64A, #65A30D);
+  color: #0A0F1D;
+}
+
 .mock-avatar.accent-amber {
   background: linear-gradient(135deg, #F59E0B, #B45309);
 }

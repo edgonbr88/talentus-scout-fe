@@ -79,5 +79,7 @@ describe('SportCatalogService (TS-94)', () => {
     expect(service.getLateralityLabel('BASKETBALL')).toBe('Perfil hábil');
     expect(service.getSportName('BASKETBALL')).toBe('Básquetbol');
     expect(service.getSportName('WATER_POLO')).toBe('Waterpolo');
+    expect(service.getSportName('TENNIS')).toBe('Tenis');
+    expect(service.getLateralityLabel('TENNIS')).toBe('Mano hábil');
   });
 });
